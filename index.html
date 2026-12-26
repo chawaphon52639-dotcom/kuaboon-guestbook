@@ -1171,7 +1171,62 @@
 
   .status-pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.76rem; font-family: 'Prompt', sans-serif; font-weight: 700; }
   .status-pill.on { background: #D1FAE5; color: #065F46; }
-  .status-pill.off { background: #FEF3C7; color: #92400E; }
+  .status-pill.off { background: #F1F5F9; color: #475569; }
+  .status-pill.pending { background: #FEF3C7; color: #B45309; border: 1px solid #F59E0B; }
+
+  .nav-notif-badge {
+    display: none;
+    background: #DC2626;
+    color: #FFFFFF;
+    font-family: 'Prompt', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 1px 7px;
+    border-radius: 999px;
+    line-height: 1.3;
+    box-shadow: 0 2px 6px rgba(220, 38, 38, 0.45);
+  }
+  .nav-notif-badge.show { display: inline-block; }
+
+  /* Visual Photo Moderation Cards (Mobile & Tablet Friendly) */
+  .mod-queue-box {
+    background: linear-gradient(145deg, #FFFBEB 0%, #FFF7ED 100%);
+    border: 2.5px solid #F59E0B;
+    border-radius: var(--radius-2xl);
+    padding: 20px;
+    margin-bottom: 18px;
+    box-shadow: 0 12px 28px -10px rgba(217, 119, 6, 0.22);
+  }
+  .mod-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+    gap: 14px;
+    margin-top: 14px;
+  }
+  .mod-card {
+    background: #FFFFFF;
+    border: 1.5px solid #FCD34D;
+    border-radius: 18px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.05);
+  }
+  .mod-photo {
+    width: 100%;
+    height: 195px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #ECFDF5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: zoom-in;
+  }
+  .mod-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .mod-actions { display: grid; grid-template-columns: 1.2fr 1fr; gap: 8px; }
 
   /* ================= MODALS & PRINT ================= */
   .modal-backdrop {
@@ -1288,7 +1343,7 @@
         <span>📊</span> สถิติสวนเกื้อบุญ
       </button>
       <button type="button" class="tab-btn" data-tab="admin" onclick="switchTab('admin')">
-        <span>⚙️</span> ผู้ดูแล & ป้าย QR
+        <span>⚙️</span> ผู้ดูแล & ป้าย QR <span id="adminPendingBadgeTop" class="nav-notif-badge">0</span>
       </button>
     </nav>
 
@@ -1539,7 +1594,7 @@
         </div>
 
         <div class="tv-explainer-bar">
-          <span>💡 <strong>โหมดจอทีวีต้อนรับคืออะไร?</strong> เปิดหน้านี้ขึ้นจอ Smart TV หรือ iPad ในห้องรับรอง ระบบจะขยายเต็มจอและดึงรูปแขกที่เพิ่งสแกนลงทะเบียนขึ้นโชว์อัตโนมัติทุก 30 วินาที</span>
+          <span>💡 <strong>โหมดจอทีวีต้อนรับคืออะไร?</strong> เปิดหน้านี้ขึ้นจอ Smart TV หรือ iPad ในห้องรับรอง ระบบจะขยายเต็มจอและดึงเฉพาะ<strong>รูปแขกที่ผู้ดูแลตรวจสอบและกดอนุมัติแล้ว</strong>ขึ้นโชว์อัตโนมัติทุก 30 วินาที (ปลอดภัย ไร้ภาพไม่เหมาะสม)</span>
         </div>
 
         <div id="wallSpotlightBox" style="display:none;"></div>
@@ -1647,7 +1702,7 @@
           <div class="section-head" style="margin-bottom:4px;">
             <div>
               <h2 class="section-title">⚙️ ศูนย์จัดการระบบสวนเกื้อบุญ</h2>
-              <div class="section-desc">จัดการป้าย QR Code ตั้งโต๊ะ, รายงาน PDF 2 ปี, Google Sheets และคลังภาพ Google Drive</div>
+              <div class="section-desc">จัดการคัดกรองรูปก่อนขึ้นจอทีวี, ป้าย QR Code ตั้งโต๊ะ, รายงาน PDF 2 ปี และ Google Sheets</div>
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:8px;">
               <a id="lnkOpenSpreadsheet" href="#" target="_blank" rel="noopener" class="btn-outline">📗 เปิด Google Sheets</a>
@@ -1655,6 +1710,20 @@
               <button type="button" class="btn-outline" onclick="adminLogout()" style="border-color:#DC2626;color:#DC2626;">ออกจากระบบ</button>
             </div>
           </div>
+        </div>
+
+        <!-- 🔔 กล่องคัดกรองรูปภาพก่อนขึ้นกำแพงความประทับใจ & จอทีวีต้อนรับ -->
+        <div class="mod-queue-box">
+          <div class="section-head" style="margin-bottom:6px;">
+            <div>
+              <h3 class="section-title" style="color:#92400E;">🔔 คัดกรองรูปภาพก่อนขึ้นกำแพงความประทับใจ & จอทีวี</h3>
+              <div id="modQueueSubtitle" class="section-desc" style="color:#78350F;">รายการใหม่จะรอให้ผู้ดูแลตรวจสอบก่อน จึงจะแสดงบนหน้าจอกำแพงสาธารณะและโหมดทีวี</div>
+            </div>
+            <button id="btnApproveAllPending" type="button" class="btn-primary" style="display:none;" onclick="handleApproveAllPending()">
+              ✅ อนุมัติขึ้นจอทั้งหมด
+            </button>
+          </div>
+          <div id="pendingModerationGrid" class="mod-grid"></div>
         </div>
 
         <div class="admin-grid">
@@ -1804,6 +1873,12 @@
                 <input id="setNewPin" type="password" inputmode="numeric" maxlength="8" class="input-text" placeholder="เว้นว่างหากไม่เปลี่ยน PIN" />
               </div>
             </div>
+            <div class="field-group" style="background:#FFFBEB;border:1.5px solid #FCD34D;border-radius:14px;padding:12px 14px;">
+              <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-family:'Prompt',sans-serif;font-weight:700;color:#78350F;font-size:0.94rem;">
+                <input id="setRequireWallApproval" type="checkbox" checked style="width:22px;height:22px;accent-color:#D97706;" />
+                <span>🔒 เปิดระบบคัดกรองรูปก่อนขึ้นจอเสมอ (แนะนำ — ต้องกดอนุมัติในหน้าผู้ดูแลก่อนจึงจะแสดงบนกำแพงและจอทีวี)</span>
+              </label>
+            </div>
             <button id="btnSaveSettings" type="submit" class="btn-primary">
               💾 บันทึกการตั้งค่าระบบ
             </button>
@@ -1827,9 +1902,10 @@
       <span class="m-ico">📊</span>
       <span>สถิติสวน</span>
     </button>
-    <button type="button" class="m-nav-btn" data-tab="admin" onclick="switchTab('admin')">
+    <button type="button" class="m-nav-btn" data-tab="admin" onclick="switchTab('admin')" style="position:relative;">
       <span class="m-ico">⚙️</span>
       <span>ผู้ดูแล/QR</span>
+      <span id="adminPendingBadgeMob" class="nav-notif-badge" style="position:absolute;top:3px;right:6px;">0</span>
     </button>
   </nav>
 
@@ -1859,8 +1935,8 @@
           📤 แชร์ลงโซเชียล
         </button>
       </div>
-      <button type="button" class="btn-outline" style="width:100%;margin-top:8px;" onclick="closeThankYouAndGoWall()">
-        🖼️ ชมการ์ดของคุณบนกำแพงความประทับใจ
+      <button id="btnThankYouWallAction" type="button" class="btn-outline" style="width:100%;margin-top:8px;" onclick="closeThankYouAndGoWall()">
+        ✨ เสร็จสิ้น (ภาพของท่านจะขึ้นกำแพงความประทับใจหลังผู้ดูแลตรวจสอบครับ)
       </button>
     </div>
   </div>
@@ -1912,8 +1988,10 @@
         'ติดต่อธุรกิจ/คู่ค้า',
         'อื่นๆ'
       ],
+      requireWallApproval: true,
       webAppUrl: PUBLIC_FRONTEND_URL
     },
+    pendingApprovalCount: 0,
     selectedGroups: ['ผู้เยี่ยมชมทั่วไป'],
     selectedPurposes: ['ศึกษาดูงานสวน/เกษตรอินทรีย์'],
     manualCountTouched: false,
@@ -2061,6 +2139,7 @@
 
       APP_STATE.wallItems = res.wallItems || [];
       APP_STATE.dashboard = res.dashboard || null;
+      updatePendingBadges(res.pendingApprovalCount || 0);
 
       updateHeroStatsPills();
       renderImpressionWall();
@@ -2214,11 +2293,26 @@
       }
       APP_STATE.wallItems = res.wallItems || [];
       APP_STATE.dashboard = res.dashboard || null;
+      if (typeof res.pendingApprovalCount === 'number') {
+        updatePendingBadges(res.pendingApprovalCount);
+      }
       updateHeroStatsPills();
       renderImpressionWall();
       renderDashboard();
       if (showNotification) showToast('✨ อัปเดตข้อมูลล่าสุดเรียบร้อยแล้ว');
     });
+  }
+
+  function updatePendingBadges(count) {
+    var n = Math.max(0, parseInt(count, 10) || 0);
+    APP_STATE.pendingApprovalCount = n;
+    var ids = ['adminPendingBadgeTop', 'adminPendingBadgeMob'];
+    for (var i = 0; i < ids.length; i++) {
+      var el = document.getElementById(ids[i]);
+      if (!el) continue;
+      el.textContent = n > 99 ? '99+' : String(n);
+      el.classList.toggle('show', n > 0);
+    }
   }
 
   /* ============================================================================
@@ -2684,6 +2778,12 @@
 
       APP_STATE.wallItems = res.wallItems || [];
       APP_STATE.dashboard = res.dashboard || APP_STATE.dashboard;
+      if (typeof res.pendingApprovalCount === 'number') {
+        updatePendingBadges(res.pendingApprovalCount);
+      }
+      if (typeof res.requireWallApproval === 'boolean') {
+        APP_STATE.settings.requireWallApproval = res.requireWallApproval;
+      }
       updateHeroStatsPills();
       renderImpressionWall();
       renderDashboard();
@@ -2693,6 +2793,14 @@
 
       APP_STATE.lastSubmittedRecord = res.record;
       APP_STATE.lastSubmittedPhoto = localPhotoCopy;
+      var wallActionBtn = document.getElementById('btnThankYouWallAction');
+      if (wallActionBtn) {
+        if (APP_STATE.settings.requireWallApproval !== false) {
+          wallActionBtn.textContent = '✨ เสร็จสิ้น (ภาพจะแสดงบนกำแพงความประทับใจหลังผู้ดูแลตรวจสอบครับ)';
+        } else {
+          wallActionBtn.textContent = '🖼️ ชมการ์ดของคุณบนกำแพงความประทับใจ';
+        }
+      }
       switchThankYouTheme(APP_STATE.cardFrameTheme || 'royal');
       document.getElementById('thankYouModal').classList.add('open');
 
@@ -2991,7 +3099,12 @@
   }
 
   function closeThankYouModal() { document.getElementById('thankYouModal').classList.remove('open'); }
-  function closeThankYouAndGoWall() { closeThankYouModal(); switchTab('wall'); }
+  function closeThankYouAndGoWall() {
+    closeThankYouModal();
+    if (APP_STATE.settings.requireWallApproval === false) {
+      switchTab('wall');
+    }
+  }
 
   /* ============================================================================
    * TAB 2: IMPRESSION WALL + MULTI-ACTIVITY FILTER
@@ -3678,6 +3791,8 @@
 
     renderRecentReportsList(d.recentReports || []);
     handleReportTypeChange();
+    updatePendingBadges(d.pendingApprovalCount || 0);
+    renderPendingModerationQueue();
     renderAdminVisitorsTable();
 
     if (d.rawSettings) {
@@ -3686,6 +3801,8 @@
       document.getElementById('setPurposeOptions').value = d.rawSettings.purposeOptions || '';
       document.getElementById('setWallLimit').value = d.rawSettings.wallLimit || '30';
       document.getElementById('setLogoUrl').value = d.rawSettings.logoUrl || '';
+      var chkMod = document.getElementById('setRequireWallApproval');
+      if (chkMod) chkMod.checked = (d.rawSettings.requireWallApproval !== false);
     }
   }
 
@@ -3791,6 +3908,94 @@
     }, function(err) { btn.disabled = false; btn.innerHTML = orig; showToast(err.message, true); });
   }
 
+  function renderPendingModerationQueue() {
+    var grid = document.getElementById('pendingModerationGrid');
+    var sub = document.getElementById('modQueueSubtitle');
+    var btnAll = document.getElementById('btnApproveAllPending');
+    if (!grid || !APP_STATE.adminData) return;
+
+    var pending = APP_STATE.adminData.pendingVisitors || [];
+    var requireMod = !(APP_STATE.adminData.rawSettings && APP_STATE.adminData.rawSettings.requireWallApproval === false);
+
+    if (btnAll) {
+      btnAll.style.display = pending.length > 0 ? 'inline-flex' : 'none';
+      btnAll.innerHTML = '✅ อนุมัติขึ้นจอทั้งหมด (' + formatNum(pending.length) + ' รายการ)';
+    }
+
+    if (sub) {
+      if (pending.length > 0) {
+        sub.innerHTML = '⏳ มี <strong>' + formatNum(pending.length) + ' รายการใหม่</strong> รอผู้ดูแลตรวจสอบก่อนแสดงบนกำแพงความประทับใจและโหมดจอทีวี';
+      } else if (requireMod) {
+        sub.innerHTML = '✅ ไม่มีรายการค้างตรวจสอบ (เปิดระบบคัดกรองรูปอัตโนมัติอยู่ — รายการใหม่จะเข้ามาพักที่กล่องนี้ก่อนขึ้นจอเสมอ)';
+      } else {
+        sub.innerHTML = 'ℹ️ ขณะนี้ปิดโหมดคัดกรองอยู่ (รายการใหม่แสดงขึ้นจอทันที — เปิดโหมดคัดกรองได้ที่กล่องตั้งค่าระบบด้านล่าง)';
+      }
+    }
+
+    if (pending.length === 0) {
+      grid.innerHTML =
+        '<div style="grid-column:1/-1;background:rgba(255,255,255,0.75);border:1px dashed #F59E0B;border-radius:14px;padding:16px;text-align:center;color:#78350F;font-size:0.9rem;">' +
+        '🌿 ทุกรายการได้รับการคัดกรองเรียบร้อยแล้วครับ เมื่อมีแขกสแกนลงทะเบียนใหม่ รูปจะมาปรากฏที่นี่เพื่อให้กดอนุมัติก่อนขึ้นจอ' +
+        '</div>';
+      return;
+    }
+
+    var html = '';
+    for (var i = 0; i < pending.length; i++) {
+      var r = pending[i];
+      var safePhoto = escapeHtml(r.photoUrl || '');
+      var safeName = escapeHtml(r.fullName || 'กัลยาณมิตร');
+      var safeQuote = escapeHtml(r.impression || '');
+      var photoBlock = r.photoUrl
+        ? '<img class="mod-photo" src="' + safePhoto + '" alt="' + safeName + '" loading="lazy" style="cursor:zoom-in;" data-url="' + safePhoto + '" data-name="' + safeName + '" data-quote="' + safeQuote + '" onclick="openPhotoLightbox(this.getAttribute(\'data-url\'), this.getAttribute(\'data-name\'), this.getAttribute(\'data-quote\'))" />'
+        : '<div class="mod-photo" style="display:flex;align-items:center;justify-content:center;flex-direction:column;color:#065F46;font-size:0.86rem;background:#ECFDF5;"><span style="font-size:2rem;">🌱</span><span>ไม่ได้แนบรูปถ่าย</span></div>';
+
+      html +=
+        '<div class="mod-card">' +
+          photoBlock +
+          '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">' +
+            '<div>' +
+              '<div style="font-family:\'Prompt\',sans-serif;font-weight:700;color:#133124;font-size:0.96rem;">' + safeName + ' <span style="font-weight:600;color:#065F46;font-size:0.82rem;">(' + formatNum(r.visitorCount) + ' คน)</span></div>' +
+              '<div style="font-size:0.8rem;color:#047857;font-weight:600;">' + escapeHtml(r.organization) + ' • จ.' + escapeHtml(r.province || '-') + '</div>' +
+            '</div>' +
+            '<span class="status-pill pending">⏳ รออนุมัติ</span>' +
+          '</div>' +
+          '<div style="font-size:0.78rem;color:#6B7280;margin-top:4px;">🕒 ' + escapeHtml(r.thaiDate) + ' เวลา ' + escapeHtml(r.visitTime) + ' น. • <strong style="color:#065F46;">' + escapeHtml(r.purpose) + '</strong></div>' +
+          '<div style="font-size:0.84rem;color:#374151;background:#F8FAF9;border-radius:10px;padding:7px 9px;margin-top:6px;"><span style="color:#F59E0B;">' + '★'.repeat(Math.round(r.rating || 5)) + '</span> “' + escapeHtml(truncateText(r.impression || '-', 110)) + '”</div>' +
+          '<div class="mod-actions">' +
+            '<button type="button" class="btn-primary" style="padding:9px 10px;font-size:0.86rem;" onclick="handleToggleWall(\'' + escapeHtml(r.visitId) + '\', \'APPROVED\')">✅ อนุมัติขึ้นจอ</button>' +
+            '<button type="button" class="btn-outline" style="padding:9px 10px;font-size:0.86rem;border-color:#DC2626;color:#DC2626;" onclick="handleToggleWall(\'' + escapeHtml(r.visitId) + '\', \'HIDDEN\')">🙈 ซ่อนรูปนี้</button>' +
+          '</div>' +
+        '</div>';
+    }
+    grid.innerHTML = html;
+  }
+
+  function handleApproveAllPending() {
+    var pending = (APP_STATE.adminData && APP_STATE.adminData.pendingVisitors) || [];
+    if (pending.length === 0) return;
+    if (!confirm('ยืนยันการอนุมัติรูปและข้อความที่รอคัดกรองทั้งหมด ' + pending.length + ' รายการ ขึ้นแสดงบนกำแพงความประทับใจและโหมดจอทีวี?')) return;
+
+    var btn = document.getElementById('btnApproveAllPending');
+    if (btn) btn.disabled = true;
+
+    callServer('approveAllPendingWallItems', [APP_STATE.adminToken], function(res) {
+      if (btn) btn.disabled = false;
+      if (res && res.ok) {
+        APP_STATE.wallItems = res.wallItems || [];
+        APP_STATE.adminData = res.adminData;
+        updatePendingBadges(res.pendingApprovalCount || 0);
+        renderImpressionWall();
+        renderPendingModerationQueue();
+        renderAdminVisitorsTable();
+        showToast('✅ อนุมัติขึ้นจอทั้งหมด ' + formatNum(res.approvedCount || 0) + ' รายการเรียบร้อยแล้ว');
+      }
+    }, function(err) {
+      if (btn) btn.disabled = false;
+      showToast(err.message, true);
+    });
+  }
+
   function renderAdminVisitorsTable() {
     var tbody = document.getElementById('adminVisitorsTbody');
     if (!tbody || !APP_STATE.adminData) return;
@@ -3810,11 +4015,31 @@
     var html = '';
     for (var i = 0; i < filtered.length; i++) {
       var r = filtered[i];
+      var safePhoto = escapeHtml(r.photoUrl || '');
+      var safeName = escapeHtml(r.fullName || '');
+      var safeQuote = escapeHtml(r.impression || '');
       var thumb = r.photoUrl
-        ? '<img src="' + escapeHtml(r.photoUrl) + '" style="width:48px;height:48px;object-fit:cover;border-radius:10px;" loading="lazy" />'
+        ? '<img src="' + safePhoto + '" style="width:48px;height:48px;object-fit:cover;border-radius:10px;cursor:zoom-in;" loading="lazy" data-url="' + safePhoto + '" data-name="' + safeName + '" data-quote="' + safeQuote + '" onclick="openPhotoLightbox(this.getAttribute(\'data-url\'), this.getAttribute(\'data-name\'), this.getAttribute(\'data-quote\'))" />'
         : '<span style="font-size:1.3rem;">🌱</span>';
-      var wallStatus = r.showOnWall ? '<span class="status-pill on">แสดงอยู่</span>' : '<span class="status-pill off">ซ่อนไว้</span>';
-      var toggleLbl = r.showOnWall ? '🙈 ซ่อน' : '👁️ แสดง';
+
+      var statusCode = r.wallStatus || (r.showOnWall ? 'APPROVED' : 'HIDDEN');
+      var wallStatusBadge = '';
+      var actionBtns = '';
+
+      if (statusCode === 'PENDING') {
+        wallStatusBadge = '<span class="status-pill pending">⏳ รอคัดกรอง</span>';
+        actionBtns =
+          '<button type="button" class="chip-btn" style="background:#ECFDF5;border-color:#059669;color:#065F46;" onclick="handleToggleWall(\'' + escapeHtml(r.visitId) + '\', \'APPROVED\')">✅ อนุมัติ</button> ' +
+          '<button type="button" class="chip-btn" onclick="handleToggleWall(\'' + escapeHtml(r.visitId) + '\', \'HIDDEN\')">🙈 ซ่อน</button> ';
+      } else if (statusCode === 'APPROVED') {
+        wallStatusBadge = '<span class="status-pill on">✅ แสดงอยู่</span>';
+        actionBtns =
+          '<button type="button" class="chip-btn" onclick="handleToggleWall(\'' + escapeHtml(r.visitId) + '\', \'HIDDEN\')">🙈 ซ่อน</button> ';
+      } else {
+        wallStatusBadge = '<span class="status-pill off">🙈 ซ่อนไว้</span>';
+        actionBtns =
+          '<button type="button" class="chip-btn" onclick="handleToggleWall(\'' + escapeHtml(r.visitId) + '\', \'APPROVED\')">✅ อนุมัติแสดง</button> ';
+      }
 
       html += '<tr>' +
         '<td style="white-space:nowrap;">' + escapeHtml(r.thaiDate) + '<br/><span style="font-size:0.78rem;color:#4B5563;">' + escapeHtml(r.visitTime) + ' น.</span></td>' +
@@ -3823,9 +4048,9 @@
         '<td>' + escapeHtml(r.province || '-') + '</td>' +
         '<td style="text-align:center;font-weight:700;">' + formatNum(r.visitorCount) + '</td>' +
         '<td style="max-width:240px;"><div style="font-size:0.78rem;font-weight:700;color:#065F46;">' + escapeHtml(r.purpose) + '</div><span style="color:#F59E0B;">' + '★'.repeat(Math.round(r.rating)) + '</span> <span style="font-size:0.8rem;color:#374151;">' + escapeHtml(truncateText(r.impression, 50)) + '</span></td>' +
-        '<td>' + wallStatus + '</td>' +
+        '<td>' + wallStatusBadge + '</td>' +
         '<td style="white-space:nowrap;">' +
-          '<button type="button" class="chip-btn" onclick="handleToggleWall(\'' + escapeHtml(r.visitId) + '\', ' + (!r.showOnWall) + ')">' + toggleLbl + '</button> ' +
+          actionBtns +
           '<button type="button" class="chip-btn" style="color:#DC2626;border-color:#FCA5A5;" onclick="handleDeleteEntry(\'' + escapeHtml(r.visitId) + '\')">🗑️</button>' +
         '</td>' +
       '</tr>';
@@ -3833,14 +4058,17 @@
     tbody.innerHTML = html;
   }
 
-  function handleToggleWall(visitId, nextShow) {
-    callServer('toggleVisitorWallVisibility', [APP_STATE.adminToken, visitId, nextShow], function(res) {
+  function handleToggleWall(visitId, nextState) {
+    var approve = (nextState === true || nextState === 'APPROVED');
+    callServer('toggleVisitorWallVisibility', [APP_STATE.adminToken, visitId, approve ? 'APPROVED' : 'HIDDEN'], function(res) {
       if (res && res.ok) {
         APP_STATE.wallItems = res.wallItems || [];
         APP_STATE.adminData = res.adminData;
+        updatePendingBadges(res.pendingApprovalCount || 0);
         renderImpressionWall();
+        renderPendingModerationQueue();
         renderAdminVisitorsTable();
-        showToast(nextShow ? 'แสดงรายการบนกำแพงความประทับใจแล้ว' : 'ซ่อนรายการจากกำแพงความประทับใจแล้ว');
+        showToast(approve ? '✅ อนุมัติแสดงบนกำแพงความประทับใจและจอทีวีแล้ว' : '🙈 ซ่อนรายการจากหน้าจอสาธารณะแล้ว');
       }
     });
   }
@@ -3865,12 +4093,14 @@
     event.preventDefault();
     var btn = document.getElementById('btnSaveSettings');
     btn.disabled = true;
+    var chkMod = document.getElementById('setRequireWallApproval');
     var form = {
       pageTitle: document.getElementById('setPageTitle').value.trim(),
       subtitle: document.getElementById('setSubtitle').value.trim(),
       purposeOptions: document.getElementById('setPurposeOptions').value.trim(),
       wallLimit: document.getElementById('setWallLimit').value,
       logoUrl: document.getElementById('setLogoUrl').value.trim(),
+      requireWallApproval: chkMod ? chkMod.checked : true,
       currentPin: document.getElementById('setCurrentPin').value.trim(),
       newPin: document.getElementById('setNewPin').value.trim()
     };
