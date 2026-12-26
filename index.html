@@ -1228,6 +1228,77 @@
   .mod-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .mod-actions { display: grid; grid-template-columns: 1.2fr 1fr; gap: 8px; }
 
+  /* ================= REPEAT VISITOR AUTO-FILL & LOYALTY BADGES ================= */
+  .returning-welcome-banner {
+    background: linear-gradient(135deg, #ECFDF5 0%, #FEF3C7 100%);
+    border: 2px solid #10B981;
+    border-radius: 18px;
+    padding: 13px 16px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: 0 8px 20px -8px rgba(5, 150, 105, 0.28);
+  }
+
+  .repeat-visit-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: linear-gradient(135deg, #065F46 0%, #059669 100%);
+    color: #FEF3C7;
+    border: 1.5px solid #FCD34D;
+    font-family: 'Prompt', sans-serif;
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    box-shadow: 0 4px 10px rgba(6, 95, 70, 0.22);
+    white-space: nowrap;
+  }
+
+  .repeat-kpi-banner {
+    background: linear-gradient(135deg, #ECFDF5 0%, #F0FDF4 58%, #FFFBEB 100%);
+    border: 2px solid #6EE7B7;
+    border-radius: 20px;
+    padding: 16px 18px;
+    margin-bottom: 18px;
+    box-shadow: 0 10px 24px -10px rgba(5, 150, 105, 0.2);
+  }
+
+  .repeat-kpi-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  @media (max-width: 640px) {
+    .repeat-kpi-metrics { grid-template-columns: 1fr; }
+  }
+
+  .repeat-stat-chip {
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid #A7F3D0;
+    border-radius: 14px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .repeat-stat-chip .lbl {
+    font-size: 0.84rem;
+    color: #374151;
+    font-weight: 600;
+  }
+  .repeat-stat-chip strong {
+    font-family: 'Prompt', sans-serif;
+    font-size: 1.05rem;
+    color: #065F46;
+    font-weight: 800;
+  }
+
   /* ================= MODALS & PRINT ================= */
   .modal-backdrop {
     position: fixed;
@@ -1404,6 +1475,20 @@
               <span class="persona-check">✓</span>
               <span class="persona-emoji">🏢</span>
               <span class="persona-lbl">หน่วยงาน/ร้านค้า</span>
+            </button>
+          </div>
+
+          <div id="returningGuestBanner" class="returning-welcome-banner" style="display:none;">
+            <div>
+              <div id="returningGuestTitle" style="font-family:'Prompt',sans-serif;font-weight:700;color:#065F46;font-size:0.95rem;">
+                💚 ยินดีต้อนรับกลับมาเยือนสวนเกื้อบุญอีกครั้งครับ!
+              </div>
+              <div id="returningGuestSub" style="font-size:0.83rem;color:#1F2937;margin-top:2px;">
+                ระบบจำชื่อ หน่วยงาน และจังหวัดเดิมบนเครื่องนี้ให้แล้ว — เลือกกิจกรรมวันนี้และถ่ายรูปใหม่ได้เลยครับ
+              </div>
+            </div>
+            <button type="button" class="chip-btn" style="border-color:#059669;color:#065F46;background:#FFFFFF;white-space:nowrap;" onclick="clearSavedGuestProfile()">
+              🔄 เปลี่ยนชื่อ / ลงทะเบียนท่านอื่น
             </button>
           </div>
 
@@ -1645,6 +1730,38 @@
             <div id="kpiAvgRating" class="kpi-value" style="color:#B45309;">0.00</div>
             <div id="kpiPhotoCount" class="kpi-sub" style="color:#92400E;">เต็ม 5.00 ★ • รูปถ่าย 0 ภาพ</div>
           </div>
+        </div>
+
+        <!-- 💚 ดัชนีผู้กลับมาเยี่ยมชมซ้ำ (Repeat Visitors) — นับสถิติยอดรวมด้านบนเพิ่มตามปกติ -->
+        <div class="repeat-kpi-banner">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+            <div>
+              <div style="font-family:'Prompt',sans-serif;font-weight:800;color:#065F46;font-size:1rem;">
+                💚 ดัชนีความผูกพัน & ผู้กลับมาเยี่ยมชมซ้ำ (Repeat Visitors)
+              </div>
+              <div style="font-size:0.83rem;color:#374151;">
+                วัดความประทับใจจากผู้ที่กลับมาเยือนรอบที่ 2 ขึ้นไป (โดยยอดผู้เข้าชมและจำนวนครั้งด้านบนยังคงนับบวกสะสมตามปกติ)
+              </div>
+            </div>
+            <span id="kpiRepeatRatePill" class="repeat-visit-pill" style="font-size:0.86rem;padding:6px 14px;">
+              💚 อัตรากลับมาเยือนซ้ำ 0%
+            </span>
+          </div>
+          <div class="repeat-kpi-metrics">
+            <div class="repeat-stat-chip">
+              <span class="lbl">จำนวนครั้งที่มาซ้ำ (รอบ 2+)</span>
+              <strong id="kpiRepeatVisits">0 ครั้ง</strong>
+            </div>
+            <div class="repeat-stat-chip">
+              <span class="lbl">กัลยาณมิตรขาประจำ</span>
+              <strong id="kpiReturningGuests">0 ราย/คณะ</strong>
+            </div>
+            <div class="repeat-stat-chip">
+              <span class="lbl">ผู้เข้าชมในรอบมาซ้ำรวม</span>
+              <strong id="kpiRepeatPeople">0 คน</strong>
+            </div>
+          </div>
+          <div id="topReturningGuestsWrap" style="margin-top:10px;display:none;"></div>
         </div>
 
         <div class="dash-2col">
@@ -2051,6 +2168,7 @@
     applySettingsToHeader();
     populateProvincesDatalist();
     renderPurposeButtons();
+    restoreSavedGuestProfile();
     renderCrowdVisualizer();
     updateSproutProgress();
     startLiveServerClockTicker();
@@ -2076,6 +2194,94 @@
       html += '<option value="' + escapeHtml(THAI_PROVINCES[i]) + '"></option>';
     }
     dl.innerHTML = html;
+  }
+
+  /* ============================================================================
+   * AUTO-FILL RETURNING GUEST PROFILE ON SAME DEVICE (localStorage)
+   * ============================================================================ */
+  var GUEST_PROFILE_STORAGE_KEY = 'KB_GUEST_PROFILE_V1';
+
+  function saveGuestProfileToDevice(profile) {
+    try {
+      localStorage.setItem(GUEST_PROFILE_STORAGE_KEY, JSON.stringify(profile));
+    } catch (e) {}
+  }
+
+  function restoreSavedGuestProfile() {
+    var banner = document.getElementById('returningGuestBanner');
+    var titleEl = document.getElementById('returningGuestTitle');
+    var subEl = document.getElementById('returningGuestSub');
+    var saved = null;
+    try {
+      var raw = localStorage.getItem(GUEST_PROFILE_STORAGE_KEY);
+      if (raw) saved = JSON.parse(raw);
+    } catch (e) {}
+
+    if (!saved || !saved.fullName) {
+      if (banner) banner.style.display = 'none';
+      return;
+    }
+
+    var nameInput = document.getElementById('inpFullName');
+    var orgInput = document.getElementById('inpOrganization');
+    var provInput = document.getElementById('inpProvince');
+    if (nameInput) nameInput.value = saved.fullName || '';
+    if (orgInput) orgInput.value = saved.rawOrganization || '';
+    if (provInput && saved.province) provInput.value = saved.province;
+
+    if (Array.isArray(saved.groupTypes) && saved.groupTypes.length > 0) {
+      APP_STATE.selectedGroups = saved.groupTypes.slice();
+      var cards = document.querySelectorAll('#personaRow .persona-card');
+      var maxSuggest = 1;
+      for (var i = 0; i < cards.length; i++) {
+        var g = cards[i].getAttribute('data-group');
+        var isAct = APP_STATE.selectedGroups.indexOf(g) !== -1;
+        cards[i].classList.toggle('active', isAct);
+        if (isAct) {
+          var s = parseInt(cards[i].getAttribute('data-suggest'), 10) || 1;
+          if (s > maxSuggest) maxSuggest = s;
+        }
+      }
+      var badge = document.getElementById('groupSelectedBadge');
+      if (badge) badge.textContent = '✓ เลือกแล้ว ' + APP_STATE.selectedGroups.length + ' รูปแบบ';
+      if (!APP_STATE.manualCountTouched) {
+        var cntEl = document.getElementById('inpVisitorCount');
+        if (cntEl) cntEl.value = saved.lastVisitorCount || maxSuggest;
+      }
+    }
+
+    var nextVisitNo = (parseInt(saved.lastVisitNumber, 10) || 1) + 1;
+    if (titleEl) {
+      titleEl.textContent = '💚 ยินดีต้อนรับกลับมาเยือนสวนเกื้อบุญครับ คุณ' + saved.fullName.replace(/^คุณ\s*/, '') + ' (รอบนี้เป็นครั้งที่ ' + nextVisitNo + ')';
+    }
+    if (subEl) {
+      subEl.textContent = 'ระบบเติมชื่อ หน่วยงาน และจังหวัดเดิมให้แล้ว — เลือกกิจกรรมวันนี้ + ถ่ายรูปใหม่ แล้วกดรับการ์ดได้เลยใน 5 วินาที!';
+    }
+    if (banner) banner.style.display = 'flex';
+  }
+
+  function clearSavedGuestProfile() {
+    try {
+      localStorage.removeItem(GUEST_PROFILE_STORAGE_KEY);
+    } catch (e) {}
+    var banner = document.getElementById('returningGuestBanner');
+    if (banner) banner.style.display = 'none';
+    document.getElementById('inpFullName').value = '';
+    document.getElementById('inpOrganization').value = '';
+    document.getElementById('inpProvince').value = 'กาฬสินธุ์';
+    document.getElementById('inpVisitorCount').value = '1';
+    APP_STATE.selectedGroups = ['ผู้เยี่ยมชมทั่วไป'];
+    APP_STATE.manualCountTouched = false;
+    var cards = document.querySelectorAll('#personaRow .persona-card');
+    for (var i = 0; i < cards.length; i++) {
+      cards[i].classList.toggle('active', cards[i].getAttribute('data-group') === 'ผู้เยี่ยมชมทั่วไป');
+    }
+    var badge = document.getElementById('groupSelectedBadge');
+    if (badge) badge.textContent = '✓ เลือกแล้ว 1 รูปแบบ';
+    renderCrowdVisualizer();
+    updateSproutProgress();
+    document.getElementById('inpFullName').focus();
+    showToast('🔄 ล้างข้อมูลเดิมแล้ว พร้อมลงทะเบียนท่านใหม่ครับ');
   }
 
   function callServer(fnName, argsArray, onSuccess, onFailure) {
@@ -2789,7 +2995,23 @@
       renderDashboard();
 
       launchBotanicalConfetti();
-      showToast('🎉 บันทึกสำเร็จ! ขอบคุณที่มาเยือนสวนเกื้อบุญครับ/ค่ะ');
+      var vNo = (res.record && res.record.visitNumber) ? res.record.visitNumber : 1;
+      if (vNo >= 2) {
+        showToast('💚 ยินดีต้อนรับกลับมาเยือนสวนเกื้อบุญเป็นครั้งที่ ' + vNo + ' ครับ/ค่ะ!');
+      } else {
+        showToast('🎉 บันทึกสำเร็จ! ขอบคุณที่มาเยือนสวนเกื้อบุญครับ/ค่ะ');
+      }
+
+      // จำชื่อ-หน่วยงาน-จังหวัดไว้บนมือถือเครื่องเดิม สำหรับการสแกนมารอบถัดไปอัตโนมัติ
+      saveGuestProfileToDevice({
+        fullName: payload.fullName,
+        rawOrganization: payload.organization,
+        province: payload.province,
+        groupTypes: payload.groupTypes,
+        lastVisitorCount: payload.visitorCount,
+        lastVisitNumber: vNo,
+        lastThaiDate: (res.record && res.record.thaiDate) || ''
+      });
 
       APP_STATE.lastSubmittedRecord = res.record;
       APP_STATE.lastSubmittedPhoto = localPhotoCopy;
@@ -2804,18 +3026,16 @@
       switchThankYouTheme(APP_STATE.cardFrameTheme || 'royal');
       document.getElementById('thankYouModal').classList.add('open');
 
-      // รีเซ็ตฟอร์มพร้อมรับแขกท่านถัดไป
-      document.getElementById('inpFullName').value = '';
-      document.getElementById('inpOrganization').value = '';
-      document.getElementById('inpVisitorCount').value = '1';
+      // รีเซ็ตเฉพาะข้อความ/รูปถ่าย และคงข้อมูลชื่อ-จังหวัดที่จำไว้สำหรับเครื่องเดิม (กดปุ่มเปลี่ยนชื่อได้ใน 1 แตะ)
       document.getElementById('inpImpression').value = '';
       APP_STATE.manualCountTouched = false;
       APP_STATE.selectedMoodTags = [];
       var tagBtns = document.querySelectorAll('.hashtag-pill');
       for (var i = 0; i < tagBtns.length; i++) tagBtns[i].classList.remove('picked');
       selectRating(5);
-      renderCrowdVisualizer();
       clearSelectedPhoto();
+      restoreSavedGuestProfile();
+      renderCrowdVisualizer();
       updateSproutProgress();
     }, function(err) {
       btn.disabled = false;
@@ -3001,6 +3221,25 @@
     ctx.fillStyle = '#FFE7C2';
     ctx.fillText(dateBadge, imgX + imgW - bw + 6, imgY + imgH - 29);
 
+    // ป้ายเกียรติยศ "💚 มาเยือนครั้งที่ X" บนการ์ดที่ระลึก สำหรับกัลยาณมิตรที่กลับมาเยือนรอบ 2 ขึ้นไป
+    var vNumCard = parseInt(rec.visitNumber, 10) || 1;
+    if (vNumCard >= 2) {
+      var loyText = '💚 กัลยาณมิตรขาประจำ • มาเยือนครั้งที่ ' + vNumCard;
+      ctx.font = '700 23px "Prompt", sans-serif';
+      var lwBadge = ctx.measureText(loyText).width + 46;
+      roundRectPath(ctx, imgX + 18, imgY + 18, lwBadge, 46, 23);
+      var lGrad = ctx.createLinearGradient(imgX + 18, imgY + 18, imgX + 18 + lwBadge, imgY + 64);
+      lGrad.addColorStop(0, '#064E3B');
+      lGrad.addColorStop(1, '#059669');
+      ctx.fillStyle = lGrad;
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#FCD34D';
+      ctx.stroke();
+      ctx.fillStyle = '#FEF3C7';
+      ctx.fillText(loyText, imgX + 41, imgY + 49);
+    }
+
     ctx.textAlign = 'center';
     var scount = Math.round(rec.rating || 5);
     ctx.fillStyle = '#F59E0B';
@@ -3143,6 +3382,9 @@
     var withPhotos = allItems.filter(function(x) { return Boolean(x.photoUrl); });
     if (spotBox && withPhotos.length > 0) {
       var sp = withPhotos[APP_STATE.spotlightIndex % withPhotos.length];
+      var spRepeatBadge = (sp.visitNumber && sp.visitNumber >= 2)
+        ? ' <span class="repeat-visit-pill">💚 มาเยือนครั้งที่ ' + formatNum(sp.visitNumber) + '</span>'
+        : '';
       spotBox.style.display = 'block';
       spotBox.innerHTML =
         '<div class="wall-spotlight">' +
@@ -3151,7 +3393,7 @@
             '<div class="greeting-chip">🌟 SPOTLIGHT ความประทับใจล่าสุด</div>' +
             '<div style="color:#FBBF24;font-size:1.25rem;margin:4px 0;">' + '★'.repeat(Math.round(sp.rating || 5)) + '</div>' +
             '<div style="font-size:1.15rem;line-height:1.55;margin-bottom:14px;color:#FFF;">“' + escapeHtml(sp.impression || 'ประทับใจวิถีเกษตรอินทรีย์สวนเกื้อบุญ') + '”</div>' +
-            '<div style="font-family:\'Prompt\',sans-serif;font-weight:700;font-size:1.05rem;color:#FFE5BF;">' + escapeHtml(sp.fullName) + '</div>' +
+            '<div style="font-family:\'Prompt\',sans-serif;font-weight:700;font-size:1.05rem;color:#FFE5BF;display:flex;flex-wrap:wrap;align-items:center;gap:8px;">' + escapeHtml(sp.fullName) + spRepeatBadge + '</div>' +
             '<div style="font-size:0.88rem;color:#E8F5EE;">' + escapeHtml(sp.organization) + ' • จ.' + escapeHtml(sp.province || '-') + ' (' + formatNum(sp.visitorCount) + ' ท่าน) • ' + escapeHtml(sp.thaiDate) + '</div>' +
           '</div>' +
         '</div>';
@@ -3193,6 +3435,10 @@
           '<div class="wall-no-photo" style="display:none;"><div style="font-size:2.6rem;">🌿</div><div style="font-family:\'Prompt\',sans-serif;font-weight:700;font-size:0.88rem;margin-top:4px;">เยี่ยมเยียนวิถีอินทรีย์เกื้อบุญ</div></div>'
         : '<div class="wall-no-photo"><div style="font-size:2.8rem;">🌱</div><div style="font-family:\'Prompt\',sans-serif;font-weight:700;font-size:0.9rem;margin-top:4px;">สวนเกื้อบุญ จ.กาฬสินธุ์</div></div>';
 
+      var repeatBadgeHtml = (item.visitNumber && item.visitNumber >= 2)
+        ? '<div style="margin-top:4px;"><span class="repeat-visit-pill">💚 มาเยือนครั้งที่ ' + formatNum(item.visitNumber) + '</span></div>'
+        : '';
+
       html +=
         '<article class="wall-card">' +
           '<div class="wall-photo-box">' +
@@ -3209,6 +3455,7 @@
               '<div>' +
                 '<div class="wall-name">' + escapeHtml(item.fullName) + '</div>' +
                 '<div class="wall-org">' + escapeHtml(item.organization) + (item.province ? (' • จ.' + escapeHtml(item.province)) : '') + '</div>' +
+                repeatBadgeHtml +
               '</div>' +
               '<div class="wall-date">' + escapeHtml(item.thaiDate) + '<br/>' + escapeHtml(item.visitTime) + ' น.</div>' +
             '</div>' +
@@ -3248,6 +3495,35 @@
     document.getElementById('kpiTopProvince').textContent = 'จังหวัดอันดับ 1: ' + (metrics.topProvince || '-');
     document.getElementById('kpiAvgRating').textContent = metrics.avgRatingText || '0.00';
     document.getElementById('kpiPhotoCount').textContent = 'เต็ม 5.00 ★ • ภาพถ่าย ' + formatNum(metrics.photoCount) + ' ภาพ';
+
+    // อัปเดตสถิติผู้กลับมาเยี่ยมชมซ้ำ (Repeat Visitors)
+    var repRateEl = document.getElementById('kpiRepeatRatePill');
+    var repVisitsEl = document.getElementById('kpiRepeatVisits');
+    var repGuestsEl = document.getElementById('kpiReturningGuests');
+    var repPeopleEl = document.getElementById('kpiRepeatPeople');
+    var topRepWrap = document.getElementById('topReturningGuestsWrap');
+    if (repRateEl) repRateEl.textContent = '💚 อัตรากลับมาเยือนซ้ำ ' + (metrics.repeatRatePercent || 0) + '%';
+    if (repVisitsEl) repVisitsEl.textContent = formatNum(metrics.repeatVisits || 0) + ' ครั้ง';
+    if (repGuestsEl) repGuestsEl.textContent = formatNum(metrics.returningGuestsCount || 0) + ' ราย/คณะ';
+    if (repPeopleEl) repPeopleEl.textContent = formatNum(metrics.repeatPeople || 0) + ' คน';
+    if (topRepWrap) {
+      var topRep = metrics.topReturningGuests || [];
+      if (topRep.length > 0) {
+        var chips = '';
+        for (var tr = 0; tr < topRep.length; tr++) {
+          var gItem = topRep[tr];
+          chips += '<span class="chip-btn" style="background:#FFFFFF;border-color:#6EE7B7;color:#065F46;cursor:default;">💚 ' +
+            escapeHtml(gItem.fullName) + ' (มาเยือน ' + formatNum(gItem.maxVisitNumber) + ' ครั้ง)</span>';
+        }
+        topRepWrap.style.display = 'block';
+        topRepWrap.innerHTML =
+          '<div style="font-size:0.82rem;font-weight:700;color:#065F46;margin-bottom:6px;">🌟 ทำเนียบกัลยาณมิตรขาประจำของสวนเกื้อบุญ:</div>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:6px;">' + chips + '</div>';
+      } else {
+        topRepWrap.style.display = 'none';
+        topRepWrap.innerHTML = '';
+      }
+    }
 
     var series = dash.monthlySeries || [];
     var maxPeople = 1;
@@ -3950,12 +4226,16 @@
         ? '<img class="mod-photo" src="' + safePhoto + '" alt="' + safeName + '" loading="lazy" style="cursor:zoom-in;" data-url="' + safePhoto + '" data-name="' + safeName + '" data-quote="' + safeQuote + '" onclick="openPhotoLightbox(this.getAttribute(\'data-url\'), this.getAttribute(\'data-name\'), this.getAttribute(\'data-quote\'))" />'
         : '<div class="mod-photo" style="display:flex;align-items:center;justify-content:center;flex-direction:column;color:#065F46;font-size:0.86rem;background:#ECFDF5;"><span style="font-size:2rem;">🌱</span><span>ไม่ได้แนบรูปถ่าย</span></div>';
 
+      var modRepBadge = (r.visitNumber && r.visitNumber >= 2)
+        ? ' <span class="repeat-visit-pill" style="font-size:0.72rem;padding:2px 8px;">💚 ครั้งที่ ' + formatNum(r.visitNumber) + '</span>'
+        : '';
+
       html +=
         '<div class="mod-card">' +
           photoBlock +
           '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">' +
             '<div>' +
-              '<div style="font-family:\'Prompt\',sans-serif;font-weight:700;color:#133124;font-size:0.96rem;">' + safeName + ' <span style="font-weight:600;color:#065F46;font-size:0.82rem;">(' + formatNum(r.visitorCount) + ' คน)</span></div>' +
+              '<div style="font-family:\'Prompt\',sans-serif;font-weight:700;color:#133124;font-size:0.96rem;">' + safeName + modRepBadge + ' <span style="font-weight:600;color:#065F46;font-size:0.82rem;">(' + formatNum(r.visitorCount) + ' คน)</span></div>' +
               '<div style="font-size:0.8rem;color:#047857;font-weight:600;">' + escapeHtml(r.organization) + ' • จ.' + escapeHtml(r.province || '-') + '</div>' +
             '</div>' +
             '<span class="status-pill pending">⏳ รออนุมัติ</span>' +
@@ -4041,10 +4321,14 @@
           '<button type="button" class="chip-btn" onclick="handleToggleWall(\'' + escapeHtml(r.visitId) + '\', \'APPROVED\')">✅ อนุมัติแสดง</button> ';
       }
 
+      var tblRepBadge = (r.visitNumber && r.visitNumber >= 2)
+        ? ' <span class="repeat-visit-pill" style="font-size:0.7rem;padding:1px 7px;">💚 ครั้งที่ ' + formatNum(r.visitNumber) + '</span>'
+        : '';
+
       html += '<tr>' +
         '<td style="white-space:nowrap;">' + escapeHtml(r.thaiDate) + '<br/><span style="font-size:0.78rem;color:#4B5563;">' + escapeHtml(r.visitTime) + ' น.</span></td>' +
         '<td>' + thumb + '</td>' +
-        '<td><strong>' + escapeHtml(r.fullName) + '</strong><br/><span style="font-size:0.8rem;color:#065F46;font-weight:600;">' + escapeHtml(r.organization) + '</span></td>' +
+        '<td><strong>' + escapeHtml(r.fullName) + '</strong>' + tblRepBadge + '<br/><span style="font-size:0.8rem;color:#065F46;font-weight:600;">' + escapeHtml(r.organization) + '</span></td>' +
         '<td>' + escapeHtml(r.province || '-') + '</td>' +
         '<td style="text-align:center;font-weight:700;">' + formatNum(r.visitorCount) + '</td>' +
         '<td style="max-width:240px;"><div style="font-size:0.78rem;font-weight:700;color:#065F46;">' + escapeHtml(r.purpose) + '</div><span style="color:#F59E0B;">' + '★'.repeat(Math.round(r.rating)) + '</span> <span style="font-size:0.8rem;color:#374151;">' + escapeHtml(truncateText(r.impression, 50)) + '</span></td>' +
