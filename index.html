@@ -1079,8 +1079,8 @@
     border: 2px solid #D4A373;
   }
   @media (max-width: 720px) { .wall-spotlight { grid-template-columns: 1fr; } }
-  .spotlight-img-wrap { height: 245px; border-radius: 16px; overflow: hidden; border: 2px solid #D4A373; background: #0F291E; }
-  .spotlight-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .spotlight-img-wrap { position: relative; height: 245px; border-radius: 16px; overflow: hidden; border: 2px solid #D4A373; background: #0F291E; user-select: none; -webkit-user-select: none; }
+  .spotlight-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; -webkit-user-drag: none; -webkit-touch-callout: none; }
 
   .wall-filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
   .wall-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
@@ -1102,8 +1102,73 @@
     background: linear-gradient(135deg, #E3F2EA 0%, #FAF0E1 100%);
     overflow: hidden;
     cursor: zoom-in;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
   }
-  .wall-photo-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .wall-photo-box img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; -webkit-user-drag: none; -webkit-touch-callout: none; }
+  .wall-badge-top, .wall-purpose-tag { z-index: 3; pointer-events: none; }
+
+  /* เกราะใสป้องกันการคลิกขวา/กดค้างเซฟรูป + ลายน้ำจางๆ สวนเกื้อบุญ */
+  .photo-guard-shield {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    background: transparent;
+  }
+  .photo-watermark-diag {
+    transform: rotate(-18deg);
+    font-family: 'Prompt', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    letter-spacing: 0.6px;
+    color: rgba(255, 255, 255, 0.34);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.32);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(15, 38, 28, 0.14);
+    padding: 4px 14px;
+    border-radius: 999px;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .photo-watermark-corner {
+    position: absolute;
+    bottom: 8px;
+    right: 10px;
+    font-family: 'Prompt', sans-serif;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.72);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+    pointer-events: none;
+  }
+  .lightbox-guarded-wrap {
+    position: relative;
+    width: 100%;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #0B1E15;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .lightbox-guarded-wrap img {
+    width: 100%;
+    max-height: 68vh;
+    object-fit: contain;
+    display: block;
+    pointer-events: none;
+    -webkit-user-drag: none;
+    -webkit-touch-callout: none;
+  }
+  .status-pill.private { background: #F3E8FF; color: #6B21A8; border: 1px solid #D8B4FE; }
   .wall-no-photo { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #1B4332; padding: 16px; text-align: center; }
   .wall-badge-top { position: absolute; top: 10px; right: 10px; background: rgba(15,38,28,0.86); color: #FFE7C4; font-family: 'Prompt', sans-serif; font-size: 0.75rem; font-weight: 700; padding: 4px 11px; border-radius: 999px; }
   .wall-purpose-tag { position: absolute; bottom: 10px; left: 10px; max-width: calc(100% - 20px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: rgba(255,255,255,0.95); color: #065F46; font-family: 'Prompt', sans-serif; font-size: 0.74rem; font-weight: 700; padding: 4px 11px; border-radius: 999px; }
@@ -1644,11 +1709,19 @@
           </div>
         </div>
 
-        <!-- PDPA & SUBMIT -->
+        <!-- PDPA & PUBLIC WALL CONSENT (เกราะป้องกันความเป็นส่วนตัว 3 ชั้น) -->
         <div class="pdpa-submit-card">
-          <label class="pdpa-box" for="inpPdpaConsent">
+          <label class="pdpa-box" for="inpPdpaConsent" style="margin-bottom:12px;">
             <input id="inpPdpaConsent" type="checkbox" checked required />
-            <span>ยินยอมให้ <strong>สวนเกื้อบุญ (บริษัท กาฬสินธุ์ เกื้อบุญ จำกัด)</strong> ใช้ภาพถ่ายและข้อความความประทับใจเพื่อการประชาสัมพันธ์และจัดทำรายงานหลักฐานเชิงประจักษ์โครงการพัฒนาฟาร์ม</span>
+            <span>ยินยอมให้ <strong>สวนเกื้อบุญ (บริษัท กาฬสินธุ์ เกื้อบุญ จำกัด)</strong> บันทึกข้อมูลเพื่อสร้างการ์ดที่ระลึกส่วนตัวและจัดทำรายงานสถิติหลักฐานเชิงประจักษ์โครงการพัฒนาฟาร์ม <span class="req-star">*</span></span>
+          </label>
+
+          <label class="pdpa-box" for="inpAllowPublicWall" style="background:#F0FDF4;border:1.5px solid #A7F3D0;border-radius:14px;padding:11px 13px;margin-bottom:16px;">
+            <input id="inpAllowPublicWall" type="checkbox" checked />
+            <span>
+              <strong>🖼️ อนุญาตให้นำภาพและความประทับใจร่วมแสดงบน “กำแพงความประทับใจ & จอทีวีต้อนรับ” ของสวน</strong><br/>
+              <span style="font-size:0.82rem;color:#065F46;">🛡️ ปลอดภัย 3 ชั้น: ผู้ดูแลคัดกรองก่อนขึ้นจอ • ย่อนามสกุลอัตโนมัติ (เช่น คุณสมชาย จ.) • ประทับลายน้ำและล็อกการคลิกเซฟรูป (หากไม่ติ๊ก ภาพจะเก็บเป็นส่วนตัวเฉพาะท่านและผู้ดูแลสวนเท่านั้น)</span>
+            </span>
           </label>
 
           <button id="btnSubmitVisit" type="submit" class="btn-submit-hero">
@@ -1679,7 +1752,7 @@
         </div>
 
         <div class="tv-explainer-bar">
-          <span>💡 <strong>โหมดจอทีวีต้อนรับคืออะไร?</strong> เปิดหน้านี้ขึ้นจอ Smart TV หรือ iPad ในห้องรับรอง ระบบจะขยายเต็มจอและดึงเฉพาะ<strong>รูปแขกที่ผู้ดูแลตรวจสอบและกดอนุมัติแล้ว</strong>ขึ้นโชว์อัตโนมัติทุก 30 วินาที (ปลอดภัย ไร้ภาพไม่เหมาะสม)</span>
+          <span>🛡️ <strong>คุ้มครองความเป็นส่วนตัว 3 ชั้น:</strong> แสดงเฉพาะภาพที่<strong>ลูกค้าอนุญาตและผู้ดูแลอนุมัติแล้ว</strong> • <strong>ย่อนามสกุลอัตโนมัติ</strong> • <strong>ประทับลายน้ำสวนเกื้อบุญ & ล็อกการกดเซฟรูป</strong> (เปิดโหมดจอทีวีต้อนรับอัปเดตทุก 30 วินาทีได้อย่างมั่นใจ)</span>
         </div>
 
         <div id="wallSpotlightBox" style="display:none;"></div>
@@ -2058,14 +2131,20 @@
     </div>
   </div>
 
-  <!-- ================= MODAL: PHOTO LIGHTBOX ================= -->
-  <div id="photoLightboxModal" class="modal-backdrop" onclick="closePhotoLightbox()">
+  <!-- ================= MODAL: PHOTO LIGHTBOX (GUARDED + WATERMARKED) ================= -->
+  <div id="photoLightboxModal" class="modal-backdrop" onclick="closePhotoLightbox()" oncontextmenu="return blockPublicPhotoSave(event)">
     <div class="modal-card" style="max-width:640px;background:#133124;color:#FFF;border:2px solid #D4A373;" onclick="event.stopPropagation()">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
         <div id="lightboxTitle" style="font-family:'Prompt',sans-serif;font-weight:700;color:#FFE5BF;"></div>
         <button type="button" class="chip-btn" onclick="closePhotoLightbox()">✕ ปิด</button>
       </div>
-      <img id="lightboxImg" src="" alt="" style="width:100%;max-height:68vh;object-fit:contain;border-radius:14px;background:#0B1E15;" />
+      <div class="lightbox-guarded-wrap" oncontextmenu="return blockPublicPhotoSave(event)" ondragstart="return false;">
+        <img id="lightboxImg" src="" alt="" draggable="false" />
+        <div class="photo-guard-shield">
+          <span class="photo-watermark-diag">🌿 เยี่ยมเยียนวิถีอินทรีย์เกื้อบุญ • สวนเกื้อบุญ</span>
+          <span class="photo-watermark-corner">🛡️ สวนเกื้อบุญ จ.กาฬสินธุ์</span>
+        </div>
+      </div>
       <div id="lightboxQuote" style="margin-top:10px;font-size:0.95rem;color:#F3FAF6;"></div>
     </div>
   </div>
@@ -2959,6 +3038,8 @@
     btn.disabled = true;
     btn.innerHTML = '⏳ กำลังบันทึกความทรงจำและสร้างการ์ดที่ระลึก...';
 
+    var allowWallEl = document.getElementById('inpAllowPublicWall');
+    var allowPublicWall = allowWallEl ? Boolean(allowWallEl.checked) : true;
     var localPhotoCopy = APP_STATE.compressedPhotoBase64;
     var payload = {
       fullName: fullName,
@@ -2971,7 +3052,8 @@
       rating: parseInt(document.getElementById('inpRating').value, 10) || 5,
       impression: document.getElementById('inpImpression').value.trim(),
       photoBase64: localPhotoCopy,
-      pdpaConsent: pdpa
+      pdpaConsent: pdpa,
+      allowPublicWall: allowPublicWall
     };
 
     callServer('submitVisit', [payload], function(res) {
@@ -3017,7 +3099,9 @@
       APP_STATE.lastSubmittedPhoto = localPhotoCopy;
       var wallActionBtn = document.getElementById('btnThankYouWallAction');
       if (wallActionBtn) {
-        if (APP_STATE.settings.requireWallApproval !== false) {
+        if (res.allowPublicWall === false) {
+          wallActionBtn.textContent = '🔒 เสร็จสิ้น (บันทึกแบบส่วนตัว — ไม่นำภาพขึ้นบอร์ดสาธารณะตามที่ท่านเลือกครับ)';
+        } else if (APP_STATE.settings.requireWallApproval !== false) {
           wallActionBtn.textContent = '✨ เสร็จสิ้น (ภาพจะแสดงบนกำแพงความประทับใจหลังผู้ดูแลตรวจสอบครับ)';
         } else {
           wallActionBtn.textContent = '🖼️ ชมการ์ดของคุณบนกำแพงความประทับใจ';
@@ -3353,6 +3437,12 @@
     renderImpressionWall();
   }
 
+  function blockPublicPhotoSave(event) {
+    if (event && event.preventDefault) event.preventDefault();
+    showToast('🛡️ ภาพบนกำแพงความประทับใจได้รับการคุ้มครองความเป็นส่วนตัวโดยสวนเกื้อบุญครับ');
+    return false;
+  }
+
   function openPhotoLightbox(url, name, quote) {
     if (!url) return;
     document.getElementById('lightboxImg').src = url;
@@ -3387,8 +3477,14 @@
         : '';
       spotBox.style.display = 'block';
       spotBox.innerHTML =
-        '<div class="wall-spotlight">' +
-          '<div class="spotlight-img-wrap"><img src="' + escapeHtml(sp.photoUrl) + '" alt="' + escapeHtml(sp.fullName) + '" /></div>' +
+        '<div class="wall-spotlight" oncontextmenu="return blockPublicPhotoSave(event)" ondragstart="return false;">' +
+          '<div class="spotlight-img-wrap">' +
+            '<img src="' + escapeHtml(sp.photoUrl) + '" alt="' + escapeHtml(sp.fullName) + '" draggable="false" />' +
+            '<div class="photo-guard-shield">' +
+              '<span class="photo-watermark-diag">🌿 เยี่ยมเยียนวิถีอินทรีย์เกื้อบุญ</span>' +
+              '<span class="photo-watermark-corner">🛡️ สวนเกื้อบุญ</span>' +
+            '</div>' +
+          '</div>' +
           '<div>' +
             '<div class="greeting-chip">🌟 SPOTLIGHT ความประทับใจล่าสุด</div>' +
             '<div style="color:#FBBF24;font-size:1.25rem;margin:4px 0;">' + '★'.repeat(Math.round(sp.rating || 5)) + '</div>' +
@@ -3428,10 +3524,18 @@
       var firstP = String(item.purpose || '').split('|')[0].trim();
       var ico = (PURPOSE_META[firstP] ? PURPOSE_META[firstP].icon : '🌿');
 
+      var safePhotoUrl = escapeHtml(item.photoUrl || '');
+      var safeWallName = escapeHtml(item.fullName || '');
+      var safeWallQuote = escapeHtml(item.impression || '');
       var photoSection = item.photoUrl
-        ? '<img src="' + escapeHtml(item.photoUrl) + '" alt="' + escapeHtml(item.fullName) + '" loading="lazy" ' +
-          'onclick="openPhotoLightbox(\'' + escapeHtml(item.photoUrl) + '\', \'' + escapeHtml(item.fullName) + '\', \'' + escapeHtml(item.impression) + '\')" ' +
-          'onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';" />' +
+        ? '<img src="' + safePhotoUrl + '" alt="' + safeWallName + '" loading="lazy" draggable="false" ' +
+          'onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'none\';this.nextElementSibling.nextElementSibling.style.display=\'flex\';" />' +
+          '<div class="photo-guard-shield" data-url="' + safePhotoUrl + '" data-name="' + safeWallName + '" data-quote="' + safeWallQuote + '" ' +
+            'onclick="openPhotoLightbox(this.getAttribute(\'data-url\'), this.getAttribute(\'data-name\'), this.getAttribute(\'data-quote\'))" ' +
+            'oncontextmenu="return blockPublicPhotoSave(event)" ondragstart="return false;">' +
+            '<span class="photo-watermark-diag">🌿 สวนเกื้อบุญ จ.กาฬสินธุ์</span>' +
+            '<span class="photo-watermark-corner">🛡️ สวนเกื้อบุญ</span>' +
+          '</div>' +
           '<div class="wall-no-photo" style="display:none;"><div style="font-size:2.6rem;">🌿</div><div style="font-family:\'Prompt\',sans-serif;font-weight:700;font-size:0.88rem;margin-top:4px;">เยี่ยมเยียนวิถีอินทรีย์เกื้อบุญ</div></div>'
         : '<div class="wall-no-photo"><div style="font-size:2.8rem;">🌱</div><div style="font-family:\'Prompt\',sans-serif;font-weight:700;font-size:0.9rem;margin-top:4px;">สวนเกื้อบุญ จ.กาฬสินธุ์</div></div>';
 
@@ -3440,7 +3544,7 @@
         : '';
 
       html +=
-        '<article class="wall-card">' +
+        '<article class="wall-card" oncontextmenu="return blockPublicPhotoSave(event)">' +
           '<div class="wall-photo-box">' +
             photoSection +
             '<span class="wall-badge-top">' + countBadge + '</span>' +
@@ -4306,7 +4410,10 @@
       var wallStatusBadge = '';
       var actionBtns = '';
 
-      if (statusCode === 'PENDING') {
+      if (statusCode === 'PRIVATE') {
+        wallStatusBadge = '<span class="status-pill private">🔒 ส่วนตัว (แขกไม่อนุญาตขึ้นบอร์ด)</span>';
+        actionBtns = '';
+      } else if (statusCode === 'PENDING') {
         wallStatusBadge = '<span class="status-pill pending">⏳ รอคัดกรอง</span>';
         actionBtns =
           '<button type="button" class="chip-btn" style="background:#ECFDF5;border-color:#059669;color:#065F46;" onclick="handleToggleWall(\'' + escapeHtml(r.visitId) + '\', \'APPROVED\')">✅ อนุมัติ</button> ' +
