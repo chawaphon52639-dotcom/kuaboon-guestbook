@@ -1169,6 +1169,91 @@
     -webkit-touch-callout: none;
   }
   .status-pill.private { background: #F3E8FF; color: #6B21A8; border: 1px solid #D8B4FE; }
+  .status-pill.booked { background: #E0F2FE; color: #0369A1; border: 1px solid #7DD3FC; }
+
+  /* ================= PRE-BOOKING vs TODAY CHECK-IN SWITCHER ================= */
+  .reg-mode-switcher {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    background: #FFFFFF;
+    border: 2px solid #BFE3D0;
+    border-radius: 20px;
+    padding: 8px;
+    margin-bottom: 14px;
+    box-shadow: 0 10px 24px -10px rgba(27, 67, 50, 0.14);
+  }
+  @media (max-width: 560px) {
+    .reg-mode-switcher { grid-template-columns: 1fr; }
+  }
+  .reg-mode-btn {
+    min-height: 54px;
+    border: 2px solid transparent;
+    border-radius: 14px;
+    background: #F4F9F6;
+    color: #1F2937;
+    padding: 10px 14px;
+    font-family: 'Prompt', sans-serif;
+    font-size: 0.94rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    transition: all 0.18s ease;
+    text-align: center;
+  }
+  .reg-mode-btn .sub {
+    font-family: 'Sarabun', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    opacity: 0.85;
+  }
+  .reg-mode-btn.mode-checkin.active {
+    background: linear-gradient(135deg, #059669 0%, #065F46 100%);
+    color: #FFFFFF;
+    border-color: #6EE7B7;
+    box-shadow: 0 8px 20px -6px rgba(5, 150, 105, 0.45);
+  }
+  .reg-mode-btn.mode-booking.active {
+    background: linear-gradient(135deg, #0284C7 0%, #0369A1 100%);
+    color: #FFFFFF;
+    border-color: #BAE6FD;
+    box-shadow: 0 8px 20px -6px rgba(2, 132, 199, 0.42);
+  }
+
+  .booking-checkin-alert {
+    background: linear-gradient(135deg, #E0F2FE 0%, #ECFDF5 100%);
+    border: 2px solid #0284C7;
+    border-radius: 18px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: 0 10px 22px -10px rgba(2, 132, 199, 0.25);
+  }
+
+  .planned-date-box {
+    background: #F0F9FF;
+    border: 2px solid #7DD3FC;
+    border-radius: 18px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+  }
+
+  .booking-queue-box {
+    background: linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 100%);
+    border: 2px solid #38BDF8;
+    border-radius: var(--radius-2xl);
+    padding: 18px 20px;
+    margin-bottom: 18px;
+    box-shadow: 0 12px 26px -10px rgba(2, 132, 199, 0.18);
+  }
   .wall-no-photo { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #1B4332; padding: 16px; text-align: center; }
   .wall-badge-top { position: absolute; top: 10px; right: 10px; background: rgba(15,38,28,0.86); color: #FFE7C4; font-family: 'Prompt', sans-serif; font-size: 0.75rem; font-weight: 700; padding: 4px 11px; border-radius: 999px; }
   .wall-purpose-tag { position: absolute; bottom: 10px; left: 10px; max-width: calc(100% - 20px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: rgba(255,255,255,0.95); color: #065F46; font-family: 'Prompt', sans-serif; font-size: 0.74rem; font-weight: 700; padding: 4px 11px; border-radius: 999px; }
@@ -1496,6 +1581,41 @@
       </div>
 
       <form id="visitForm" class="bento-journey" onsubmit="handleVisitSubmit(event)">
+        <!-- ตัวเลือกโหมดชัดเจน: 📍 เช็กอินเข้าชมวันนี้ vs 📅 ลงทะเบียนนัดหมายล่วงหน้า (ไม่นับสถิติเบิ้ลซ้ำ 100%) -->
+        <div class="reg-mode-switcher" id="regModeSelector">
+          <button type="button" id="btnModeCheckin" class="reg-mode-btn mode-checkin active" onclick="setRegistrationMode('CHECKIN')">
+            <span>📍 เช็กอินเข้าชมสวนวันนี้</span>
+            <span class="sub">สำหรับผู้ที่มาถึงสวนเกื้อบุญแล้ว • ถ่ายรูป & รับการ์ดทันที</span>
+          </button>
+          <button type="button" id="btnModeBooking" class="reg-mode-btn mode-booking" onclick="setRegistrationMode('BOOKING')">
+            <span>📅 ลงทะเบียนนัดหมายล่วงหน้า</span>
+            <span class="sub">แจ้งวันเข้าชมล่วงหน้า • ยังไม่นับสถิติจนกว่าจะมาเช็กอินจริง</span>
+          </button>
+        </div>
+
+        <!-- แบนเนอร์อัจฉริยะ: เมื่อตรวจพบว่าเคยลงทะเบียนนัดล่วงหน้าไว้แล้ว และวันนี้สแกนเช็กอินหน้างาน -->
+        <div id="activeBookingCheckinBanner" class="booking-checkin-alert" style="display:none;">
+          <div>
+            <div id="activeBookingTitle" style="font-family:'Prompt',sans-serif;font-weight:800;color:#0369A1;font-size:0.96rem;">
+              📅 ดึงข้อมูลจากรายการนัดหมายล่วงหน้าเรียบร้อยแล้ว!
+            </div>
+            <div id="activeBookingSub" style="font-size:0.84rem;color:#1E293B;margin-top:2px;">
+              ตรวจสอบจำนวนคนที่มาจริง ถ่ายรูปที่ระลึก แล้วกดยืนยันเช็กอินได้เลยครับ (ระบบอัปเดตต่อจากนัดเดิม ไม่นับสถิติซ้ำ)
+            </div>
+          </div>
+          <button type="button" class="chip-btn" style="background:#FFF;border-color:#0284C7;color:#0369A1;white-space:nowrap;" onclick="clearActiveBookingSelection()">
+            ✕ ยกเลิกการผูกรายการนัด
+          </button>
+        </div>
+
+        <!-- แถบค้นหาคณะที่นัดล่วงหน้า (กรณีคนละเครื่องกับตอนจองล่วงหน้า) -->
+        <div id="upcomingBookingLookupBar" class="planned-date-box" style="display:none;background:#F8FAFC;border-color:#BAE6FD;">
+          <div style="font-family:'Prompt',sans-serif;font-weight:700;color:#0369A1;font-size:0.9rem;margin-bottom:6px;">
+            🔍 คณะของท่านเคยลงทะเบียนนัดหมายล่วงหน้าไว้แล้วใช่ไหมครับ? แตะเลือกชื่อคณะเพื่อเช็กอินได้เลย (ไม่นับสถิติซ้ำ):
+          </div>
+          <div id="upcomingBookingChipsWrap" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+        </div>
+
         <!-- STEP 1: รูปแบบกลุ่มผู้มาเยือน (เลือกได้หลายแบบ + แยกสีชัดเจน) -->
         <div class="zone-ticket-card">
           <div class="ticket-header-strip">
@@ -1503,6 +1623,20 @@
             <span style="font-family:'Prompt',sans-serif;font-size:0.84rem;color:#78350F;font-weight:700;">
               🗓️ <span id="formServerDateTime">--</span>
             </span>
+          </div>
+
+          <!-- ช่องเลือกวันที่จะเดินทางมา (แสดงเฉพาะโหมด 📅 ลงทะเบียนนัดหมายล่วงหน้า) -->
+          <div id="plannedDateFieldWrap" class="planned-date-box" style="display:none;">
+            <div class="form-row-2" style="margin-bottom:0;">
+              <div class="field-group" style="margin-bottom:0;">
+                <label class="field-label" for="inpPlannedDate" style="color:#0369A1;">📅 วันที่จะเดินทางมาเยี่ยมชมสวนเกื้อบุญ <span class="req-star">*</span></label>
+                <input id="inpPlannedDate" type="date" class="input-text" style="border-color:#38BDF8;" />
+              </div>
+              <div class="field-group" style="margin-bottom:0;">
+                <label class="field-label" for="inpBookingNote" style="color:#0369A1;">📝 เวลาโดยประมาณ / หมายเหตุถึงทีมงาน (ถ้ามี)</label>
+                <input id="inpBookingNote" type="text" class="input-text" style="border-color:#38BDF8;" placeholder="เช่น ถึงเวลา 09:30 น. / ขอวิทยากรนำชมสวน" maxlength="300" />
+              </div>
+            </div>
           </div>
 
           <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin-bottom:10px;">
@@ -1615,7 +1749,7 @@
         </div>
 
         <!-- STEP 3: คะแนนความประทับใจ & แฮชแท็กความรู้สึก -->
-        <div class="zone-mood-card">
+        <div id="zoneStep3Mood" class="zone-mood-card">
           <span class="zone-kicker" style="background:#FEF3C7;color:#92400E;">⭐ STEP 3 • ความสุข & ความประทับใจ</span>
           <h3 class="section-title" style="margin-top:8px;">ให้คะแนนรอยยิ้มและความประทับใจวันนี้</h3>
 
@@ -1647,7 +1781,7 @@
         </div>
 
         <!-- STEP 4: กล้องสดบนมือถือ & แท็บเล็ต (WebRTC Inline เหมือน Kue Boon Employee) -->
-        <div class="zone-studio-card">
+        <div id="zoneStep4Studio" class="zone-studio-card">
           <span class="zone-kicker" style="background:rgba(245,158,11,0.25);color:#FDE68A;border:1px solid rgba(253,230,138,0.5);">📸 STEP 4 • ถ่ายภาพที่ระลึกสวนเกื้อบุญ</span>
           <h3 class="section-title" style="color:#FFFFFF;margin-top:8px;">ถ่ายภาพสดจากกล้องมือถือ/แท็บเล็ต เพื่อรับ “การ์ดขอบคุณดิจิทัล”</h3>
           <div style="font-size:0.9rem;color:#E2F2EA;font-weight:500;">กดปุ่มสีส้มทองเพื่อเปิดกล้องถ่ายสดได้ทันที (สลับกล้องหน้าเซลฟี่ / กล้องหลังได้)</div>
@@ -1716,7 +1850,7 @@
             <span>ยินยอมให้ <strong>สวนเกื้อบุญ (บริษัท กาฬสินธุ์ เกื้อบุญ จำกัด)</strong> บันทึกข้อมูลเพื่อสร้างการ์ดที่ระลึกส่วนตัวและจัดทำรายงานสถิติหลักฐานเชิงประจักษ์โครงการพัฒนาฟาร์ม <span class="req-star">*</span></span>
           </label>
 
-          <label class="pdpa-box" for="inpAllowPublicWall" style="background:#F0FDF4;border:1.5px solid #A7F3D0;border-radius:14px;padding:11px 13px;margin-bottom:16px;">
+          <label id="allowWallConsentLabel" class="pdpa-box" for="inpAllowPublicWall" style="background:#F0FDF4;border:1.5px solid #A7F3D0;border-radius:14px;padding:11px 13px;margin-bottom:16px;">
             <input id="inpAllowPublicWall" type="checkbox" checked />
             <span>
               <strong>🖼️ อนุญาตให้นำภาพและความประทับใจร่วมแสดงบน “กำแพงความประทับใจ & จอทีวีต้อนรับ” ของสวน</strong><br/>
@@ -1914,6 +2048,17 @@
             </button>
           </div>
           <div id="pendingModerationGrid" class="mod-grid"></div>
+        </div>
+
+        <!-- 📅 กล่องรายการลงทะเบียนนัดหมายล่วงหน้า (รอเดินทางมาเยี่ยมชม — ยังไม่บวกเข้าสถิติจนกว่าจะเช็กอิน) -->
+        <div class="booking-queue-box">
+          <div class="section-head" style="margin-bottom:6px;">
+            <div>
+              <h3 class="section-title" style="color:#0369A1;">📅 รายการลงทะเบียนนัดหมายล่วงหน้า (รอเดินทางมาเช็กอิน)</h3>
+              <div id="bookingQueueSubtitle" class="section-desc" style="color:#0C4A6E;">รายการนัดล่วงหน้าจะยังไม่ถูกบวกเข้าสถิติผู้เข้าชม จนกว่าคณะจะมาสแกนเช็กอินในวันจริง หรือผู้ดูแลกดยืนยันเช็กอิน</div>
+            </div>
+          </div>
+          <div id="adminBookedListGrid" class="mod-grid"></div>
         </div>
 
         <div class="admin-grid">
@@ -2131,6 +2276,23 @@
     </div>
   </div>
 
+  <!-- ================= MODAL: BOOKING CONFIRMATION PASS ================= -->
+  <div id="bookingSuccessModal" class="modal-backdrop" onclick="closeBookingSuccessModal()">
+    <div class="modal-card" style="border:2.5px solid #0284C7;" onclick="event.stopPropagation()">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <h3 class="section-title" style="font-size:1.12rem;color:#0369A1;">📅 บันทึกนัดหมายล่วงหน้าสำเร็จ!</h3>
+        <button type="button" class="chip-btn" onclick="closeBookingSuccessModal()">✕ ปิด</button>
+      </div>
+      <div id="bookingTicketBody" style="background:linear-gradient(135deg,#F0F9FF 0%,#ECFDF5 100%);border:1.5px solid #7DD3FC;border-radius:16px;padding:16px;margin-bottom:12px;"></div>
+      <div style="background:#FFFBEB;border:1.5px solid #FCD34D;border-radius:14px;padding:11px 13px;font-size:0.86rem;color:#78350F;margin-bottom:12px;">
+        📌 <strong>วันเดินทางมาถึงสวนเกื้อบุญ:</strong> เพียงนำมือถือสแกนป้าย QR Code หน้าสวนอีกครั้ง ระบบจะดึงใบจองนี้ขึ้นมาให้<strong>กดเช็กอิน + ถ่ายรูปรับการ์ดที่ระลึกทันที โดยไม่นับสถิติซ้ำ</strong>ครับ!
+      </div>
+      <button type="button" class="btn-primary" style="width:100%;" onclick="closeBookingSuccessModal()">
+        ✨ รับทราบ • พบกันที่สวนเกื้อบุญครับ/ค่ะ
+      </button>
+    </div>
+  </div>
+
   <!-- ================= MODAL: PHOTO LIGHTBOX (GUARDED + WATERMARKED) ================= -->
   <div id="photoLightboxModal" class="modal-backdrop" onclick="closePhotoLightbox()" oncontextmenu="return blockPublicPhotoSave(event)">
     <div class="modal-card" style="max-width:640px;background:#133124;color:#FFF;border:2px solid #D4A373;" onclick="event.stopPropagation()">
@@ -2188,6 +2350,9 @@
       webAppUrl: PUBLIC_FRONTEND_URL
     },
     pendingApprovalCount: 0,
+    registrationMode: 'CHECKIN',
+    activeBookingVisitId: '',
+    upcomingBookings: [],
     selectedGroups: ['ผู้เยี่ยมชมทั่วไป'],
     selectedPurposes: ['ศึกษาดูงานสวน/เกษตรอินทรีย์'],
     manualCountTouched: false,
@@ -2247,7 +2412,9 @@
     applySettingsToHeader();
     populateProvincesDatalist();
     renderPurposeButtons();
+    initDefaultPlannedDate();
     restoreSavedGuestProfile();
+    restorePendingBookingOnDevice();
     renderCrowdVisualizer();
     updateSproutProgress();
     startLiveServerClockTicker();
@@ -2363,6 +2530,253 @@
     showToast('🔄 ล้างข้อมูลเดิมแล้ว พร้อมลงทะเบียนท่านใหม่ครับ');
   }
 
+  /* ============================================================================
+   * PRE-REGISTRATION (BOOKING) vs ACTUAL VISIT CHECK-IN (NO DOUBLE COUNTING)
+   * ============================================================================ */
+  var PENDING_BOOKING_STORAGE_KEY = 'KB_PENDING_BOOKING_V1';
+
+  function initDefaultPlannedDate() {
+    var inp = document.getElementById('inpPlannedDate');
+    if (!inp) return;
+    var nowBkk = new Date(Date.now() + APP_STATE.serverOffsetMs);
+    var todayIso = formatLocalIsoDate(nowBkk);
+    var tmr = new Date(nowBkk.getTime() + 86400000);
+    var tmrIso = formatLocalIsoDate(tmr);
+    inp.min = todayIso;
+    if (!inp.value) inp.value = tmrIso;
+  }
+
+  function formatLocalIsoDate(d) {
+    var y = d.getFullYear();
+    var m = d.getMonth() + 1;
+    var day = d.getDate();
+    return y + '-' + (m < 10 ? '0' + m : m) + '-' + (day < 10 ? '0' + day : day);
+  }
+
+  function setRegistrationMode(mode) {
+    var cleanMode = (mode === 'BOOKING') ? 'BOOKING' : 'CHECKIN';
+    APP_STATE.registrationMode = cleanMode;
+
+    var btnCheck = document.getElementById('btnModeCheckin');
+    var btnBook = document.getElementById('btnModeBooking');
+    if (btnCheck) btnCheck.classList.toggle('active', cleanMode === 'CHECKIN');
+    if (btnBook) btnBook.classList.toggle('active', cleanMode === 'BOOKING');
+
+    var dateWrap = document.getElementById('plannedDateFieldWrap');
+    var step3 = document.getElementById('zoneStep3Mood');
+    var step4 = document.getElementById('zoneStep4Studio');
+    var wallChk = document.getElementById('allowWallConsentLabel');
+    var subBtn = document.getElementById('btnSubmitVisit');
+
+    if (cleanMode === 'BOOKING') {
+      closeInlineLiveCamera();
+      initDefaultPlannedDate();
+      if (dateWrap) dateWrap.style.display = 'block';
+      if (step3) step3.style.display = 'none';
+      if (step4) step4.style.display = 'none';
+      if (wallChk) wallChk.style.display = 'none';
+      var bAlert = document.getElementById('activeBookingCheckinBanner');
+      if (bAlert) bAlert.style.display = 'none';
+      var lBar = document.getElementById('upcomingBookingLookupBar');
+      if (lBar) lBar.style.display = 'none';
+      if (subBtn) subBtn.innerHTML = '<span>📅</span> ยืนยันการลงทะเบียนนัดหมายล่วงหน้า (ยังไม่นับสถิติวันนี้)';
+    } else {
+      if (dateWrap) dateWrap.style.display = 'none';
+      if (step3) step3.style.display = 'block';
+      if (step4) step4.style.display = 'block';
+      if (wallChk) wallChk.style.display = 'flex';
+      refreshBookingBannerAndLookupUI();
+      updateCheckinSubmitButtonText();
+    }
+    updateSproutProgress();
+  }
+
+  function updateCheckinSubmitButtonText() {
+    if (APP_STATE.registrationMode === 'BOOKING') return;
+    var subBtn = document.getElementById('btnSubmitVisit');
+    if (!subBtn) return;
+    if (APP_STATE.activeBookingVisitId) {
+      subBtn.innerHTML = '<span>📍</span> ยืนยันมาถึงสวนแล้ว (เช็กอินต่อจากนัดล่วงหน้า & รับการ์ดที่ระลึก)';
+    } else {
+      subBtn.innerHTML = '<span>✨</span> บันทึกการเยี่ยมชม & รับการ์ดที่ระลึกสวนเกื้อบุญ';
+    }
+  }
+
+  function restorePendingBookingOnDevice() {
+    var saved = null;
+    try {
+      var raw = localStorage.getItem(PENDING_BOOKING_STORAGE_KEY);
+      if (raw) saved = JSON.parse(raw);
+    } catch (e) {}
+    if (!saved || !saved.visitId) return;
+
+    applyBookingDataToForm({
+      visitId: saved.visitId,
+      fullName: saved.fullName || '',
+      rawOrganization: saved.rawOrganization || '',
+      province: saved.province || 'กาฬสินธุ์',
+      visitorCount: saved.visitorCount || 1,
+      thaiPlannedDate: saved.thaiPlannedDate || saved.plannedDate || '',
+      groupTypes: saved.groupTypes || null,
+      purposes: saved.purposes || null
+    });
+  }
+
+  function applyBookingDataToForm(b) {
+    APP_STATE.registrationMode = 'CHECKIN';
+    APP_STATE.activeBookingVisitId = b.visitId;
+
+    var btnCheck = document.getElementById('btnModeCheckin');
+    var btnBook = document.getElementById('btnModeBooking');
+    if (btnCheck) btnCheck.classList.add('active');
+    if (btnBook) btnBook.classList.remove('active');
+
+    var dateWrap = document.getElementById('plannedDateFieldWrap');
+    var step3 = document.getElementById('zoneStep3Mood');
+    var step4 = document.getElementById('zoneStep4Studio');
+    var wallChk = document.getElementById('allowWallConsentLabel');
+    if (dateWrap) dateWrap.style.display = 'none';
+    if (step3) step3.style.display = 'block';
+    if (step4) step4.style.display = 'block';
+    if (wallChk) wallChk.style.display = 'flex';
+
+    if (b.fullName) document.getElementById('inpFullName').value = b.fullName;
+    if (b.rawOrganization !== undefined) document.getElementById('inpOrganization').value = b.rawOrganization;
+    if (b.province) document.getElementById('inpProvince').value = b.province;
+    if (b.visitorCount) {
+      document.getElementById('inpVisitorCount').value = b.visitorCount;
+      APP_STATE.manualCountTouched = true;
+    }
+    if (Array.isArray(b.groupTypes) && b.groupTypes.length > 0) {
+      APP_STATE.selectedGroups = b.groupTypes.slice();
+      var cards = document.querySelectorAll('#personaRow .persona-card');
+      for (var i = 0; i < cards.length; i++) {
+        cards[i].classList.toggle('active', APP_STATE.selectedGroups.indexOf(cards[i].getAttribute('data-group')) !== -1);
+      }
+      var gBadge = document.getElementById('groupSelectedBadge');
+      if (gBadge) gBadge.textContent = '✓ เลือกแล้ว ' + APP_STATE.selectedGroups.length + ' รูปแบบ';
+    }
+    if (Array.isArray(b.purposes) && b.purposes.length > 0) {
+      APP_STATE.selectedPurposes = b.purposes.slice();
+      renderPurposeButtons();
+    }
+
+    var retBanner = document.getElementById('returningGuestBanner');
+    if (retBanner) retBanner.style.display = 'none';
+
+    var bAlert = document.getElementById('activeBookingCheckinBanner');
+    var bTitle = document.getElementById('activeBookingTitle');
+    var bSub = document.getElementById('activeBookingSub');
+    if (bTitle) {
+      bTitle.textContent = '📅 พร้อมเช็กอินจากนัดหมายล่วงหน้า (' + (b.thaiPlannedDate || 'นัดล่วงหน้า') + ') • รหัส ' + b.visitId;
+    }
+    if (bSub) {
+      bSub.textContent = 'ปรับจำนวนคนที่มาจริง ถ่ายรูปสดในสวน แล้วกดยืนยันด้านล่างได้เลยครับ — ระบบจะอัปเดตแถวนัดเดิม ไม่นับสถิติเบิ้ลซ้ำ 100%';
+    }
+    if (bAlert) bAlert.style.display = 'flex';
+
+    refreshBookingBannerAndLookupUI();
+    updateCheckinSubmitButtonText();
+    renderCrowdVisualizer();
+    updateSproutProgress();
+  }
+
+  function selectUpcomingBookingForCheckin(visitId) {
+    var list = APP_STATE.upcomingBookings || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].visitId === visitId) {
+        var item = list[i];
+        var pArr = String(item.purpose || '').split('|').map(function(s) { return s.trim(); }).filter(Boolean);
+        applyBookingDataToForm({
+          visitId: item.visitId,
+          fullName: item.maskedName,
+          rawOrganization: item.rawOrganization || '',
+          province: item.province || 'กาฬสินธุ์',
+          visitorCount: item.visitorCount || 1,
+          thaiPlannedDate: item.thaiPlannedDate || item.plannedDate || '',
+          purposes: pArr
+        });
+        showToast('📅 ดึงข้อมูลนัดหมายของ ' + (item.rawOrganization || item.maskedName) + ' เรียบร้อยแล้ว');
+        return;
+      }
+    }
+  }
+
+  function clearActiveBookingSelection() {
+    APP_STATE.activeBookingVisitId = '';
+    try {
+      localStorage.removeItem(PENDING_BOOKING_STORAGE_KEY);
+    } catch (e) {}
+    var bAlert = document.getElementById('activeBookingCheckinBanner');
+    if (bAlert) bAlert.style.display = 'none';
+    restoreSavedGuestProfile();
+    refreshBookingBannerAndLookupUI();
+    updateCheckinSubmitButtonText();
+  }
+
+  function refreshBookingBannerAndLookupUI() {
+    var bAlert = document.getElementById('activeBookingCheckinBanner');
+    var lBar = document.getElementById('upcomingBookingLookupBar');
+    var wrap = document.getElementById('upcomingBookingChipsWrap');
+    if (!lBar || !wrap) return;
+
+    if (APP_STATE.registrationMode === 'BOOKING') {
+      if (bAlert) bAlert.style.display = 'none';
+      lBar.style.display = 'none';
+      return;
+    }
+
+    if (APP_STATE.activeBookingVisitId) {
+      if (bAlert) bAlert.style.display = 'flex';
+      lBar.style.display = 'none';
+      return;
+    }
+
+    if (bAlert) bAlert.style.display = 'none';
+    var list = APP_STATE.upcomingBookings || [];
+    if (list.length === 0) {
+      lBar.style.display = 'none';
+      wrap.innerHTML = '';
+      return;
+    }
+
+    var html = '';
+    for (var i = 0; i < Math.min(12, list.length); i++) {
+      var b = list[i];
+      var label = '📅 ' + (b.thaiPlannedDate || b.plannedDate) + ' • ' +
+        (b.rawOrganization ? (b.rawOrganization + ' (' + b.maskedName + ')') : b.maskedName) +
+        ' [' + formatNum(b.visitorCount) + ' คน]';
+      html += '<button type="button" class="chip-btn" style="background:#FFFFFF;border-color:#0284C7;color:#0369A1;" onclick="selectUpcomingBookingForCheckin(\'' + escapeHtml(b.visitId) + '\')">' + escapeHtml(label) + '</button>';
+    }
+    wrap.innerHTML = html;
+    lBar.style.display = 'block';
+  }
+
+  function syncSavedPendingBookingWithServer() {
+    try {
+      var raw = localStorage.getItem(PENDING_BOOKING_STORAGE_KEY);
+      if (!raw) return;
+      var saved = JSON.parse(raw);
+      if (!saved || !saved.visitId) return;
+      var list = APP_STATE.upcomingBookings || [];
+      var stillBooked = false;
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].visitId === saved.visitId) {
+          stillBooked = true;
+          break;
+        }
+      }
+      if (!stillBooked && APP_STATE.activeBookingVisitId === saved.visitId) {
+        clearActiveBookingSelection();
+      }
+    } catch (e) {}
+  }
+
+  function closeBookingSuccessModal() {
+    var m = document.getElementById('bookingSuccessModal');
+    if (m) m.classList.remove('open');
+  }
+
   function callServer(fnName, argsArray, onSuccess, onFailure) {
     var args = argsArray || [];
     if (typeof google !== 'undefined' && google.script && google.script.run) {
@@ -2424,6 +2838,9 @@
 
       APP_STATE.wallItems = res.wallItems || [];
       APP_STATE.dashboard = res.dashboard || null;
+      APP_STATE.upcomingBookings = res.upcomingBookings || [];
+      syncSavedPendingBookingWithServer();
+      refreshBookingBannerAndLookupUI();
       updatePendingBadges(res.pendingApprovalCount || 0);
 
       updateHeroStatsPills();
@@ -2578,6 +2995,10 @@
       }
       APP_STATE.wallItems = res.wallItems || [];
       APP_STATE.dashboard = res.dashboard || null;
+      if (Array.isArray(res.upcomingBookings)) {
+        APP_STATE.upcomingBookings = res.upcomingBookings;
+        refreshBookingBannerAndLookupUI();
+      }
       if (typeof res.pendingApprovalCount === 'number') {
         updatePendingBadges(res.pendingApprovalCount);
       }
@@ -3032,16 +3453,33 @@
       return;
     }
 
+    var isBooking = (APP_STATE.registrationMode === 'BOOKING');
+    var plannedDateVal = '';
+    if (isBooking) {
+      plannedDateVal = (document.getElementById('inpPlannedDate').value || '').trim();
+      if (!plannedDateVal) {
+        showToast('กรุณาเลือกวันที่จะเดินทางมาเยี่ยมชมสวนเกื้อบุญด้วยครับ', true);
+        document.getElementById('inpPlannedDate').focus();
+        return;
+      }
+    }
+
     closeInlineLiveCamera();
     var btn = document.getElementById('btnSubmitVisit');
     var orig = btn.innerHTML;
     btn.disabled = true;
-    btn.innerHTML = '⏳ กำลังบันทึกความทรงจำและสร้างการ์ดที่ระลึก...';
+    btn.innerHTML = isBooking
+      ? '⏳ กำลังบันทึกข้อมูลนัดหมายล่วงหน้า...'
+      : '⏳ กำลังบันทึกความทรงจำและสร้างการ์ดที่ระลึก...';
 
     var allowWallEl = document.getElementById('inpAllowPublicWall');
     var allowPublicWall = allowWallEl ? Boolean(allowWallEl.checked) : true;
-    var localPhotoCopy = APP_STATE.compressedPhotoBase64;
+    var localPhotoCopy = isBooking ? '' : APP_STATE.compressedPhotoBase64;
     var payload = {
+      registrationMode: isBooking ? 'BOOKING' : 'CHECKIN',
+      plannedDate: plannedDateVal,
+      bookingNote: isBooking ? (document.getElementById('inpBookingNote').value || '').trim() : '',
+      bookingVisitId: (!isBooking && APP_STATE.activeBookingVisitId) ? APP_STATE.activeBookingVisitId : '',
       fullName: fullName,
       organization: document.getElementById('inpOrganization').value.trim(),
       groupTypes: APP_STATE.selectedGroups.slice(),
@@ -3066,6 +3504,9 @@
 
       APP_STATE.wallItems = res.wallItems || [];
       APP_STATE.dashboard = res.dashboard || APP_STATE.dashboard;
+      if (Array.isArray(res.upcomingBookings)) {
+        APP_STATE.upcomingBookings = res.upcomingBookings;
+      }
       if (typeof res.pendingApprovalCount === 'number') {
         updatePendingBadges(res.pendingApprovalCount);
       }
@@ -3076,9 +3517,57 @@
       renderImpressionWall();
       renderDashboard();
 
+      // กรณีโหมดลงทะเบียนนัดหมายล่วงหน้า (ยังไม่นับสถิติเข้าชมจริงจนกว่าจะเช็กอินวันมาถึง)
+      if (res.isBookingOnly && res.booking) {
+        var bk = res.booking;
+        try {
+          localStorage.setItem(PENDING_BOOKING_STORAGE_KEY, JSON.stringify({
+            visitId: bk.visitId,
+            plannedDate: bk.plannedDate,
+            thaiPlannedDate: bk.thaiPlannedDate,
+            fullName: payload.fullName,
+            rawOrganization: payload.organization,
+            province: payload.province,
+            visitorCount: payload.visitorCount,
+            groupTypes: payload.groupTypes,
+            purposes: payload.purposes
+          }));
+        } catch (e) {}
+
+        var tBody = document.getElementById('bookingTicketBody');
+        if (tBody) {
+          tBody.innerHTML =
+            '<div style="font-family:\'Prompt\',sans-serif;font-weight:800;color:#0369A1;font-size:1rem;margin-bottom:6px;">🎫 ใบนัดหมายเข้าเยี่ยมชมสวนเกื้อบุญ</div>' +
+            '<div style="font-size:0.9rem;color:#1E293B;line-height:1.65;">' +
+              '• <strong>รหัสนัดหมาย:</strong> ' + escapeHtml(bk.visitId) + '<br/>' +
+              '• <strong>วันที่นัดเข้าชม:</strong> <span style="color:#0369A1;font-weight:700;">' + escapeHtml(bk.thaiPlannedDate) + '</span><br/>' +
+              '• <strong>ผู้ติดต่อ / คณะ:</strong> ' + escapeHtml(bk.fullName) + ' (' + escapeHtml(bk.organization) + ')<br/>' +
+              '• <strong>จำนวนผู้เข้าชมโดยประมาณ:</strong> ' + formatNum(bk.visitorCount) + ' คน • จ.' + escapeHtml(bk.province) + '<br/>' +
+              '• <strong>กิจกรรมที่สนใจ:</strong> ' + escapeHtml(bk.purpose) +
+            '</div>';
+        }
+        document.getElementById('inpBookingNote').value = '';
+        document.getElementById('bookingSuccessModal').classList.add('open');
+        showToast('📅 บันทึกนัดหมายล่วงหน้าเรียบร้อยแล้ว (ยังไม่บวกเข้าสถิติจนกว่าจะมาเช็กอินจริง)');
+
+        // เตรียมหน้าฟอร์มไว้ให้พร้อมเช็กอินทันทีเมื่อเปิดลิงก์ครั้งถัดไปในวันมาจริง
+        restorePendingBookingOnDevice();
+        return;
+      }
+
+      // กรณีเช็กอินเข้าชมจริง: ล้างใบนัดล่วงหน้าที่ค้างในเครื่องออกทันที
+      APP_STATE.activeBookingVisitId = '';
+      try {
+        localStorage.removeItem(PENDING_BOOKING_STORAGE_KEY);
+      } catch (e) {}
+      refreshBookingBannerAndLookupUI();
+      updateCheckinSubmitButtonText();
+
       launchBotanicalConfetti();
       var vNo = (res.record && res.record.visitNumber) ? res.record.visitNumber : 1;
-      if (vNo >= 2) {
+      if (res.convertedFromBooking) {
+        showToast('📍 เช็กอินจากรายการนัดหมายล่วงหน้าสำเร็จ! (นับสถิติเข้าชมจริง 1 ครั้ง ไม่เบิ้ลซ้ำครับ)');
+      } else if (vNo >= 2) {
         showToast('💚 ยินดีต้อนรับกลับมาเยือนสวนเกื้อบุญเป็นครั้งที่ ' + vNo + ' ครับ/ค่ะ!');
       } else {
         showToast('🎉 บันทึกสำเร็จ! ขอบคุณที่มาเยือนสวนเกื้อบุญครับ/ค่ะ');
@@ -4173,6 +4662,7 @@
     handleReportTypeChange();
     updatePendingBadges(d.pendingApprovalCount || 0);
     renderPendingModerationQueue();
+    renderAdminBookedQueue();
     renderAdminVisitorsTable();
 
     if (d.rawSettings) {
@@ -4380,6 +4870,73 @@
     });
   }
 
+  function renderAdminBookedQueue() {
+    var grid = document.getElementById('adminBookedListGrid');
+    var sub = document.getElementById('bookingQueueSubtitle');
+    if (!grid || !APP_STATE.adminData) return;
+
+    var booked = APP_STATE.adminData.bookedVisitors || [];
+    var totalPeople = 0;
+    for (var p = 0; p < booked.length; p++) totalPeople += (booked[p].visitorCount || 1);
+
+    if (sub) {
+      if (booked.length > 0) {
+        sub.innerHTML = '📅 มี <strong>' + formatNum(booked.length) + ' คณะ (' + formatNum(totalPeople) + ' คน)</strong> ลงทะเบียนนัดหมายล่วงหน้าไว้ (ยังไม่บวกเข้าสถิติจนกว่าจะเช็กอินวันมาจริง)';
+      } else {
+        sub.innerHTML = '✅ ขณะนี้ไม่มีรายการนัดหมายล่วงหน้าค้างรอเช็กอิน';
+      }
+    }
+
+    if (booked.length === 0) {
+      grid.innerHTML =
+        '<div style="grid-column:1/-1;background:rgba(255,255,255,0.78);border:1px dashed #38BDF8;border-radius:14px;padding:14px;text-align:center;color:#0369A1;font-size:0.88rem;">' +
+        '📅 เมื่อมีคณะศึกษาดูงานหรือลูกค้าลงทะเบียนนัดหมายล่วงหน้า รายการจะแสดงที่นี่เพื่อให้ทีมงานเตรียมต้อนรับครับ' +
+        '</div>';
+      return;
+    }
+
+    var html = '';
+    for (var i = 0; i < booked.length; i++) {
+      var r = booked[i];
+      html +=
+        '<div class="mod-card" style="border-color:#BAE6FD;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">' +
+            '<div>' +
+              '<div style="font-family:\'Prompt\',sans-serif;font-weight:800;color:#0369A1;font-size:0.9rem;">🗓️ นัดวันที่ ' + escapeHtml(r.thaiDate) + '</div>' +
+              '<div style="font-family:\'Prompt\',sans-serif;font-weight:700;color:#133124;font-size:0.96rem;margin-top:2px;">' + escapeHtml(r.fullName) + ' <span style="color:#065F46;font-size:0.84rem;">(' + formatNum(r.visitorCount) + ' คน)</span></div>' +
+              '<div style="font-size:0.81rem;color:#047857;font-weight:600;">' + escapeHtml(r.organization) + ' • จ.' + escapeHtml(r.province || '-') + '</div>' +
+            '</div>' +
+            '<span class="status-pill booked">📅 รอเช็กอิน</span>' +
+          '</div>' +
+          '<div style="font-size:0.8rem;color:#065F46;font-weight:700;margin-top:6px;">🎯 ' + escapeHtml(r.purpose) + '</div>' +
+          '<div style="font-size:0.82rem;color:#374151;background:#F8FAFC;border-radius:10px;padding:7px 9px;margin-top:6px;">📝 ' + escapeHtml(r.impression || 'ลงทะเบียนนัดหมายล่วงหน้า') + '</div>' +
+          '<div class="mod-actions" style="margin-top:10px;">' +
+            '<button type="button" class="btn-primary" style="padding:9px 10px;font-size:0.84rem;" onclick="handleAdminCheckInBooking(\'' + escapeHtml(r.visitId) + '\')">📍 เช็กอินมาถึงแล้ว</button>' +
+            '<button type="button" class="btn-outline" style="padding:9px 10px;font-size:0.84rem;border-color:#DC2626;color:#DC2626;" onclick="handleDeleteEntry(\'' + escapeHtml(r.visitId) + '\')">🗑️ ยกเลิกนัด</button>' +
+          '</div>' +
+        '</div>';
+    }
+    grid.innerHTML = html;
+  }
+
+  function handleAdminCheckInBooking(visitId) {
+    if (!confirm('ยืนยันว่าคณะนี้เดินทางมาถึงสวนเกื้อบุญแล้ว?\n(ระบบจะบันทึกวัน-เวลาปัจจุบันและเริ่มนับเข้าสถิติผู้เข้าชมจริง 1 ครั้งทันที)')) return;
+    callServer('adminConfirmBookingCheckIn', [APP_STATE.adminToken, visitId], function(res) {
+      if (res && res.ok) {
+        APP_STATE.wallItems = res.wallItems || [];
+        APP_STATE.dashboard = res.dashboard || APP_STATE.dashboard;
+        APP_STATE.upcomingBookings = res.upcomingBookings || [];
+        APP_STATE.adminData = res.adminData;
+        updateHeroStatsPills();
+        renderImpressionWall();
+        renderDashboard();
+        refreshBookingBannerAndLookupUI();
+        populateAdminControls();
+        showToast('📍 เช็กอินเข้าชมเรียบร้อยแล้ว (นับสถิติเข้าชมจริง 1 ครั้ง)');
+      }
+    });
+  }
+
   function renderAdminVisitorsTable() {
     var tbody = document.getElementById('adminVisitorsTbody');
     if (!tbody || !APP_STATE.adminData) return;
@@ -4410,7 +4967,11 @@
       var wallStatusBadge = '';
       var actionBtns = '';
 
-      if (statusCode === 'PRIVATE') {
+      if (statusCode === 'BOOKED') {
+        wallStatusBadge = '<span class="status-pill booked">📅 นัดล่วงหน้า (ยังไม่นับสถิติ)</span>';
+        actionBtns =
+          '<button type="button" class="chip-btn" style="background:#E0F2FE;border-color:#0284C7;color:#0369A1;" onclick="handleAdminCheckInBooking(\'' + escapeHtml(r.visitId) + '\')">📍 เช็กอิน</button> ';
+      } else if (statusCode === 'PRIVATE') {
         wallStatusBadge = '<span class="status-pill private">🔒 ส่วนตัว (แขกไม่อนุญาตขึ้นบอร์ด)</span>';
         actionBtns = '';
       } else if (statusCode === 'PENDING') {
@@ -4471,6 +5032,15 @@
         APP_STATE.wallItems = res.wallItems || [];
         APP_STATE.dashboard = res.dashboard || APP_STATE.dashboard;
         APP_STATE.adminData = res.adminData;
+        if (res.adminData && Array.isArray(res.adminData.bookedVisitors)) {
+          callServer('getWallAndDashboard', [], function(wRes) {
+            if (wRes && wRes.ok && Array.isArray(wRes.upcomingBookings)) {
+              APP_STATE.upcomingBookings = wRes.upcomingBookings;
+              syncSavedPendingBookingWithServer();
+              refreshBookingBannerAndLookupUI();
+            }
+          });
+        }
         updateHeroStatsPills();
         renderImpressionWall();
         renderDashboard();
