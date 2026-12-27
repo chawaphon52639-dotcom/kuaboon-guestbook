@@ -2211,15 +2211,15 @@
 
           <!-- 2. ออกรายงาน PDF -->
           <div class="glass-card">
-            <h3 class="section-title">📄 ออกรายงาน PDF ยื่นประกวดฟาร์ม</h3>
-            <p class="section-desc" style="margin-bottom:14px;">สร้างรายงานพร้อมหน้าปกโลโก้เกื้อบุญ สรุปตัวเลข KPI ตารางสัดส่วนกิจกรรม และแกลเลอรีรูปถ่ายจริง</p>
+            <h3 class="section-title">📄 ออกรายงานสรุป PDF (A4 แผ่นเดียว)</h3>
+            <p class="section-desc" style="margin-bottom:14px;">สรุปครบในกระดาษ A4 แผ่นเดียว: โลโก้เกื้อบุญ ตัวเลข KPI สัดส่วนกิจกรรม จังหวัด/หน่วยงานเด่น ภาพถ่ายหลักฐาน และทะเบียนรายชื่อ</p>
 
             <div class="field-group">
               <label class="field-label" for="selReportPeriodType">เลือกรูปแบบช่วงเวลารายงาน</label>
               <select id="selReportPeriodType" class="input-select" onchange="handleReportTypeChange()">
-                <option value="2years">🏆 รวมหลักฐานย้อนหลัง 2 ปีเต็ม (สำหรับยื่นประกวดฟาร์ม)</option>
-                <option value="year">📆 สรุปรายปี (เลือกปี พ.ศ.)</option>
-                <option value="month">📅 สรุปรายเดือน (เลือกเดือน)</option>
+                <option value="2years">🏆 รวมหลักฐานย้อนหลัง 2 ปีเต็ม (สรุปจบใน A4 แผ่นเดียว)</option>
+                <option value="year">📆 สรุปรายปี (เลือกปี พ.ศ. • A4 แผ่นเดียว)</option>
+                <option value="month">📅 สรุปรายเดือน (เลือกเดือน • A4 แผ่นเดียว)</option>
               </select>
             </div>
 
@@ -2229,7 +2229,7 @@
             </div>
 
             <button id="btnGeneratePdf" type="button" class="btn-gold" style="width:100%;padding:14px;" onclick="handleGeneratePdf()">
-              📄 สร้างรายงาน PDF เก็บลง Google Drive ทันที
+              📄 สร้างรายงานสรุป PDF (A4 แผ่นเดียว) เก็บลง Google Drive ทันที
             </button>
 
             <div id="pdfResultBox" style="display:none;margin-top:14px;padding:13px;background:#ECFDF5;border:1.5px solid #6EE7B7;border-radius:14px;">
