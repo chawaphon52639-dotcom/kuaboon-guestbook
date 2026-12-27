@@ -1581,24 +1581,48 @@
 
   #printableQrArea { display: none; }
   @media print {
-    @page { size: A4 portrait; margin: 8mm; }
-    body * { visibility: hidden !important; }
-    #printableQrArea, #printableQrArea * { visibility: visible !important; }
+    @page { size: A4 portrait; margin: 0; }
+    html, body {
+      width: 210mm !important;
+      height: 297mm !important;
+      max-height: 297mm !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      overflow: hidden !important;
+      background: #FFFFFF !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    body > *:not(#printableQrArea) {
+      display: none !important;
+    }
     #printableQrArea {
       display: flex !important;
-      align-items: center;
-      justify-content: center;
-      position: fixed;
-      inset: 0;
-      background: #FFFFFF;
-      padding: 0;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 210mm !important;
+      height: 297mm !important;
+      max-height: 297mm !important;
+      margin: 0 !important;
+      padding: 5mm !important;
+      box-sizing: border-box !important;
+      background: #FFFFFF !important;
+      overflow: hidden !important;
+      page-break-after: avoid !important;
+      page-break-before: avoid !important;
+      page-break-inside: avoid !important;
+      break-after: avoid !important;
+      break-before: avoid !important;
+      break-inside: avoid !important;
     }
     #printUnifiedPosterImg {
-      max-width: 182mm !important;
-      max-height: 275mm !important;
-      width: auto !important;
-      height: auto !important;
+      width: 100% !important;
+      height: 100% !important;
+      max-width: 200mm !important;
+      max-height: 287mm !important;
+      object-fit: contain !important;
       display: block !important;
+      margin: 0 auto !important;
     }
   }
 </style>
@@ -2352,7 +2376,7 @@
         <h3 class="section-title" style="font-size:1.12rem;">🎉 การ์ดที่ระลึกจากสวนเกื้อบุญ</h3>
         <button type="button" class="chip-btn" onclick="closeThankYouModal()">✕ ปิด</button>
       </div>
-      <div style="font-size:0.86rem;color:#374151;margin-bottom:8px;">เลือกสลับสีการ์ดที่ชอบ แล้วกดบันทึกรูป พิมพ์ออกเครื่องปริ้น หรือบันทึกเป็นไฟล์ PDF (A4) ได้เลยครับ!</div>
+      <div style="font-size:0.86rem;color:#374151;margin-bottom:8px;">เลือกสลับสีการ์ดที่ชอบ แล้วกดบันทึกรูป พิมพ์ออกเครื่องปริ้น หรือบันทึกไฟล์ PDF (สรุปรายละเอียดครบใน A4 หน้าเดียว) ได้เลยครับ!</div>
 
       <div class="quick-chips" style="justify-content:center;margin-bottom:8px;">
         <button type="button" class="chip-btn active" id="tyTheme-royal" onclick="switchThankYouTheme('royal')">🌲 มรกตทองหรูหรา</button>
@@ -2361,7 +2385,7 @@
       </div>
 
       <canvas id="thankYouCanvas" width="1080" height="1350" style="display:none;"></canvas>
-      <canvas id="personalA4Canvas" width="1240" height="1754" style="display:none;"></canvas>
+      <canvas id="personalA4Canvas" width="1654" height="2339" style="display:none;"></canvas>
       <img id="thankYouCardImg" class="thankyou-canvas-preview" src="" alt="การ์ดขอบคุณจากสวนเกื้อบุญ" />
 
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
@@ -2374,10 +2398,10 @@
       </div>
       <div class="personal-pdf-btn-row">
         <button type="button" class="btn-pdf-action" onclick="downloadCurrentVisitPdf()">
-          📄 บันทึกไฟล์ PDF (A4)
+          📄 บันทึก PDF (A4 หน้าเดียว)
         </button>
         <button type="button" class="btn-print-action" onclick="printCurrentVisitA4()">
-          🖨️ พิมพ์ออกเครื่องปริ้น
+          🖨️ พิมพ์ A4 (1 หน้า)
         </button>
       </div>
       <button id="btnThankYouWallAction" type="button" class="btn-outline" style="width:100%;margin-top:8px;" onclick="closeThankYouAndGoWall()">
@@ -2393,7 +2417,15 @@
         <h3 class="section-title" style="font-size:1.12rem;color:#0369A1;">📅 บันทึกนัดหมายล่วงหน้าสำเร็จ!</h3>
         <button type="button" class="chip-btn" onclick="closeBookingSuccessModal()">✕ ปิด</button>
       </div>
-      <div id="bookingTicketBody" style="background:linear-gradient(135deg,#F0F9FF 0%,#ECFDF5 100%);border:1.5px solid #7DD3FC;border-radius:16px;padding:16px;margin-bottom:12px;"></div>
+      <div id="bookingTicketBody" style="background:linear-gradient(135deg,#F0F9FF 0%,#ECFDF5 100%);border:1.5px solid #7DD3FC;border-radius:16px;padding:16px;margin-bottom:10px;"></div>
+      <div class="personal-pdf-btn-row" style="margin-bottom:12px;">
+        <button type="button" class="btn-pdf-action" onclick="downloadCurrentBookingPdf()">
+          📄 บันทึกใบนัด PDF (A4 หน้าเดียว)
+        </button>
+        <button type="button" class="btn-print-action" onclick="printCurrentBookingA4()">
+          🖨️ พิมพ์ใบนัด A4 (1 หน้า)
+        </button>
+      </div>
       <div style="background:#FFFBEB;border:1.5px solid #FCD34D;border-radius:14px;padding:11px 13px;font-size:0.86rem;color:#78350F;margin-bottom:12px;">
         📌 <strong>วันเดินทางมาถึงสวนเกื้อบุญ:</strong> เพียงนำมือถือสแกนป้าย QR Code หน้าสวนอีกครั้ง ระบบจะดึงใบจองนี้ขึ้นมาให้<strong>กดเช็กอิน + ถ่ายรูปรับการ์ดที่ระลึกทันที โดยไม่นับสถิติซ้ำ</strong>ครับ!
       </div>
@@ -2540,6 +2572,7 @@
     }
 
     loadInitialAppData();
+    setTimeout(prepareDefaultPrintSheetForDevice, 450);
   });
 
   function populateProvincesDatalist() {
@@ -3630,6 +3663,27 @@
       // กรณีโหมดลงทะเบียนนัดหมายล่วงหน้า (ยังไม่นับสถิติเข้าชมจริงจนกว่าจะเช็กอินวันมาถึง)
       if (res.isBookingOnly && res.booking) {
         var bk = res.booking;
+        var bookingRecordForPdf = {
+          visitId: bk.visitId,
+          visitNumber: 1,
+          thaiDate: bk.thaiPlannedDate || bk.plannedDate || '',
+          visitTime: 'นัดหมายล่วงหน้า',
+          fullName: bk.fullName || payload.fullName,
+          rawOrganization: payload.organization || '',
+          groupTypes: payload.groupTypes || [],
+          organization: bk.organization || 'ผู้เยี่ยมชมทั่วไป',
+          province: bk.province || payload.province || 'กาฬสินธุ์',
+          visitorCount: bk.visitorCount || payload.visitorCount || 1,
+          purposes: payload.purposes || [],
+          purpose: bk.purpose || payload.purpose || '',
+          rating: 5,
+          impression: bk.note || payload.bookingNote || 'ลงทะเบียนนัดหมายเข้าเยี่ยมชมสวนเกื้อบุญล่วงหน้า',
+          isBooking: true
+        };
+        APP_STATE.lastBookingRecord = bookingRecordForPdf;
+        saveMyVisitRecordToDevice(bookingRecordForPdf, '', false);
+        renderImpressionWall();
+
         try {
           localStorage.setItem(PENDING_BOOKING_STORAGE_KEY, JSON.stringify({
             visitId: bk.visitId,
@@ -3694,9 +3748,15 @@
         lastThaiDate: (res.record && res.record.thaiDate) || ''
       });
 
-      APP_STATE.lastSubmittedRecord = res.record;
+      var enrichedRecord = Object.assign({}, res.record || {}, {
+        rawOrganization: payload.organization || '',
+        groupTypes: Array.isArray(payload.groupTypes) ? payload.groupTypes.slice() : [],
+        purposes: Array.isArray(payload.purposes) ? payload.purposes.slice() : [],
+        isBooking: false
+      });
+      APP_STATE.lastSubmittedRecord = enrichedRecord;
       APP_STATE.lastSubmittedPhoto = localPhotoCopy;
-      saveMyVisitRecordToDevice(res.record, localPhotoCopy, res.allowPublicWall !== false);
+      saveMyVisitRecordToDevice(enrichedRecord, localPhotoCopy, res.allowPublicWall !== false);
       renderImpressionWall();
       var wallActionBtn = document.getElementById('btnThankYouWallAction');
       if (wallActionBtn) {
@@ -4029,8 +4089,8 @@
   }
 
   /* ============================================================================
-   * PERSONAL VISIT OWNERSHIP, A4 CERTIFICATE PRINT & DIRECT PDF DOWNLOAD
-   * (เฉพาะผู้ลงทะเบียนบนเครื่องตนเองเท่านั้นที่สั่งพิมพ์และบันทึกไฟล์ PDF ของตนได้ 100%)
+   * PERSONAL VISIT OWNERSHIP, SINGLE-PAGE A4 CERTIFICATE PRINT & DIRECT PDF
+   * (สรุปทุกรายละเอียดของเฉพาะบุคคล / กลุ่มผู้ลงทะเบียน ครบถ้วนในกระดาษ A4 หน้าเดียว 100%)
    * ============================================================================ */
   var MY_VISITS_STORAGE_KEY = 'KB_MY_VISITS_V1';
 
@@ -4043,12 +4103,16 @@
       thaiDate: record.thaiDate || '',
       visitTime: record.visitTime || '',
       fullName: record.fullName || '',
+      rawOrganization: record.rawOrganization !== undefined ? String(record.rawOrganization) : '',
+      groupTypes: Array.isArray(record.groupTypes) ? record.groupTypes.slice() : [],
       organization: record.organization || 'ผู้เยี่ยมชมทั่วไป',
       province: record.province || '',
       visitorCount: parseInt(record.visitorCount, 10) || 1,
+      purposes: Array.isArray(record.purposes) ? record.purposes.slice() : [],
       purpose: record.purpose || '',
       rating: parseFloat(record.rating) || 5,
       impression: record.impression || '',
+      isBooking: Boolean(record.isBooking || record.wallStatus === 'BOOKED'),
       allowPublicWall: allowPublicWall !== false,
       photoDataUrl: photoDataUrl || '',
       photoUrl: record.photoUrl || ''
@@ -4064,6 +4128,24 @@
         for (var m = 1; m < list.length; m++) { list[m].photoDataUrl = ''; }
         localStorage.setItem(MY_VISITS_STORAGE_KEY, JSON.stringify(list.slice(0, 5)));
       } catch (e2) {}
+    }
+    setTimeout(prepareDefaultPrintSheetForDevice, 120);
+  }
+
+  function prepareDefaultPrintSheetForDevice() {
+    if (APP_STATE.activeTab === 'admin' && APP_STATE.adminToken) return;
+    var printImg = document.getElementById('printUnifiedPosterImg');
+    if (!printImg) return;
+    var myList = getMySavedVisitsFromDevice();
+    if (myList && myList.length > 0) {
+      var latest = myList[0];
+      renderPersonalVisitA4DataUrl(latest, latest.photoDataUrl || '', function(res) {
+        if (APP_STATE.activeTab !== 'admin') {
+          printImg.src = res.pngDataUrl;
+        }
+      });
+    } else if (!printImg.src || printImg.src === window.location.href) {
+      updateQrPreview();
     }
   }
 
@@ -4089,12 +4171,16 @@
           thaiDate: APP_STATE.lastSubmittedRecord.thaiDate || '',
           visitTime: APP_STATE.lastSubmittedRecord.visitTime || '',
           fullName: APP_STATE.lastSubmittedRecord.fullName || '',
+          rawOrganization: APP_STATE.lastSubmittedRecord.rawOrganization || '',
+          groupTypes: APP_STATE.lastSubmittedRecord.groupTypes || [],
           organization: APP_STATE.lastSubmittedRecord.organization || 'ผู้เยี่ยมชมทั่วไป',
           province: APP_STATE.lastSubmittedRecord.province || '',
           visitorCount: APP_STATE.lastSubmittedRecord.visitorCount || 1,
+          purposes: APP_STATE.lastSubmittedRecord.purposes || [],
           purpose: APP_STATE.lastSubmittedRecord.purpose || '',
           rating: APP_STATE.lastSubmittedRecord.rating || 5,
           impression: APP_STATE.lastSubmittedRecord.impression || '',
+          isBooking: Boolean(APP_STATE.lastSubmittedRecord.isBooking),
           allowPublicWall: true,
           photoDataUrl: APP_STATE.lastSubmittedPhoto || '',
           photoUrl: APP_STATE.lastSubmittedRecord.photoUrl || ''
@@ -4111,6 +4197,104 @@
       if (String(list[i].visitId) === String(visitId)) return list[i];
     }
     return null;
+  }
+
+  function parseRegistrationDetailsForPdf(rec) {
+    var rawOrgStr = String(rec.organization || '').trim();
+    var bracketGroup = '';
+    var cleanOrg = rawOrgStr;
+    var m = rawOrgStr.match(/^(.*?)\s*\[([^\]]+)\]\s*$/);
+    if (m) {
+      cleanOrg = (m[1] || '').trim();
+      bracketGroup = (m[2] || '').trim();
+    }
+
+    var knownGroups = ['ผู้เยี่ยมชมทั่วไป', 'คู่รัก/เพื่อน', 'ครอบครัว', 'กลุ่มเกษตรกร', 'คณะศึกษาดูงาน', 'หน่วยงานรัฐ/เอกชน'];
+    var explicitGroups = (Array.isArray(rec.groupTypes) && rec.groupTypes.length > 0)
+      ? rec.groupTypes.filter(Boolean).join(', ')
+      : '';
+
+    var groupDisplay = explicitGroups || bracketGroup;
+    if (!groupDisplay) {
+      var parts = cleanOrg.split(',').map(function(s) { return s.trim(); }).filter(Boolean);
+      var allKnown = parts.length > 0 && parts.every(function(p) { return knownGroups.indexOf(p) !== -1; });
+      if (allKnown) {
+        groupDisplay = parts.join(', ');
+        cleanOrg = '';
+      } else {
+        groupDisplay = (parseInt(rec.visitorCount, 10) > 1) ? 'กลุ่มผู้มาเยี่ยมชม / หมู่คณะ' : 'ผู้เยี่ยมชมทั่วไป';
+      }
+    }
+
+    if (rec.rawOrganization && String(rec.rawOrganization).trim()) {
+      cleanOrg = String(rec.rawOrganization).trim();
+    } else if (knownGroups.indexOf(cleanOrg) !== -1) {
+      cleanOrg = '';
+    }
+
+    var orgDisplay = cleanOrg || '- (บุคคลทั่วไป / ไม่ระบุชื่อหน่วยงาน)';
+
+    var actList = [];
+    if (Array.isArray(rec.purposes) && rec.purposes.length > 0) {
+      actList = rec.purposes.filter(Boolean);
+    } else if (rec.purpose) {
+      actList = String(rec.purpose).split('|').map(function(s) { return s.trim(); }).filter(Boolean);
+    }
+    if (actList.length === 0) actList = ['เยี่ยมชมสวนเกษตรอินทรีย์'];
+
+    var cnt = Math.max(1, parseInt(rec.visitorCount, 10) || 1);
+    var countDisplay = cnt === 1
+      ? '1 ท่าน (รายบุคคล)'
+      : ('รวม ' + formatNum(cnt) + ' ท่าน (กลุ่ม/หมู่คณะ)');
+
+    var isBooking = Boolean(rec.isBooking || rec.wallStatus === 'BOOKED' || String(rec.visitTime || '').indexOf('นัด') !== -1);
+    var dateTimeDisplay = isBooking
+      ? ('นัดเข้าชมวันที่ ' + (rec.thaiDate || '-') + ' (ลงทะเบียนล่วงหน้า)')
+      : ((rec.thaiDate || '-') + (rec.visitTime ? (' • เวลา ' + rec.visitTime + ' น.') : ''));
+
+    return {
+      isBooking: isBooking,
+      fullName: String(rec.fullName || 'ผู้มีเกียรติ').trim(),
+      orgDisplay: orgDisplay,
+      groupDisplay: groupDisplay,
+      provinceDisplay: rec.province ? ('จังหวัด' + String(rec.province).replace(/^จ\.|^จังหวัด/, '').trim()) : '-',
+      visitorCount: cnt,
+      countDisplay: countDisplay,
+      activitiesText: actList.join('   •   '),
+      activitiesCount: actList.length,
+      dateTimeDisplay: dateTimeDisplay,
+      visitNumber: Math.max(1, parseInt(rec.visitNumber, 10) || 1),
+      visitId: String(rec.visitId || '-'),
+      rating: Math.min(5, Math.max(1, Math.round(parseFloat(rec.rating) || 5))),
+      impression: String(rec.impression || (isBooking ? 'ลงทะเบียนนัดหมายเข้าเยี่ยมชมสวนเกื้อบุญล่วงหน้า' : 'ประทับใจบรรยากาศและวิถีเกษตรอินทรีย์ปลอดภัย ณ สวนเกื้อบุญ จังหวัดกาฬสินธุ์')).trim()
+    };
+  }
+
+  function resolveCleanPhotoForPdf(rec, preferredSrc, authOpts, callback) {
+    if (preferredSrc && String(preferredSrc).indexOf('data:image/') === 0) {
+      callback(preferredSrc);
+      return;
+    }
+    if (rec && rec.photoDataUrl && String(rec.photoDataUrl).indexOf('data:image/') === 0) {
+      callback(rec.photoDataUrl);
+      return;
+    }
+    var hasRemotePhoto = Boolean((rec && (rec.photoUrl || rec.photoFileId)) || preferredSrc);
+    if (!hasRemotePhoto || !rec || !rec.visitId) {
+      callback('');
+      return;
+    }
+    var reqAuth = authOpts || { ownerFullName: rec.fullName || '' };
+    callServer('getVisitorPhotoForSinglePdf', [rec.visitId, reqAuth], function(res) {
+      if (res && res.ok && res.photoDataUri) {
+        rec.photoDataUrl = res.photoDataUri;
+        callback(res.photoDataUri);
+      } else {
+        callback(preferredSrc || rec.photoUrl || '');
+      }
+    }, function() {
+      callback(preferredSrc || rec.photoUrl || '');
+    });
   }
 
   function reopenMyThankYouCardById(visitId) {
@@ -4135,6 +4319,16 @@
     printVisitA4Record(APP_STATE.lastSubmittedRecord, APP_STATE.lastSubmittedPhoto || APP_STATE.lastSubmittedRecord.photoDataUrl || APP_STATE.lastSubmittedRecord.photoUrl || '');
   }
 
+  function downloadCurrentBookingPdf() {
+    if (!APP_STATE.lastBookingRecord) return;
+    downloadVisitPdfRecord(APP_STATE.lastBookingRecord, '');
+  }
+
+  function printCurrentBookingA4() {
+    if (!APP_STATE.lastBookingRecord) return;
+    printVisitA4Record(APP_STATE.lastBookingRecord, '');
+  }
+
   function downloadMyVisitPdfById(visitId) {
     var rec = findMyVisitById(visitId);
     if (!rec) {
@@ -4153,135 +4347,270 @@
     printVisitA4Record(rec, rec.photoDataUrl || rec.photoUrl || '');
   }
 
-  function renderPersonalVisitA4DataUrl(rec, photoSrc, callback) {
-    var canvas = document.getElementById('personalA4Canvas');
-    if (!canvas) {
-      canvas = document.createElement('canvas');
-      canvas.id = 'personalA4Canvas';
-      canvas.width = 1240;
-      canvas.height = 1754;
-      canvas.style.display = 'none';
-      document.body.appendChild(canvas);
-    }
-    var W = 1240, H = 1754;
-    canvas.width = W;
-    canvas.height = H;
-    var ctx = canvas.getContext('2d');
-
-    var logoImg = new Image();
-    var guestImg = new Image();
-    var hasLogo = Boolean(APP_STATE.settings.logoDataUri);
-    var hasPhoto = Boolean(photoSrc);
-    var pending = (hasLogo ? 1 : 0) + (hasPhoto ? 1 : 0);
-    var done = false;
-
-    function finish() {
-      if (done || pending > 0) return;
-      done = true;
-      drawPersonalVisitA4Sheet(ctx, W, H, rec, hasLogo ? logoImg : null, hasPhoto ? guestImg : null);
-      try {
-        var jpegUrl = canvas.toDataURL('image/jpeg', 0.94);
-        var pngUrl = canvas.toDataURL('image/png');
-        callback({ jpegDataUrl: jpegUrl, pngDataUrl: pngUrl, width: W, height: H });
-      } catch (secErr) {
-        drawPersonalVisitA4Sheet(ctx, W, H, rec, hasLogo ? logoImg : null, null);
-        callback({
-          jpegDataUrl: canvas.toDataURL('image/jpeg', 0.94),
-          pngDataUrl: canvas.toDataURL('image/png'),
-          width: W,
-          height: H
-        });
+  function findAdminRecordById(visitId) {
+    if (!APP_STATE.adminData) return null;
+    var pools = [
+      APP_STATE.adminData.visitors || [],
+      APP_STATE.adminData.bookedVisitors || [],
+      APP_STATE.adminData.pendingVisitors || []
+    ];
+    for (var p = 0; p < pools.length; p++) {
+      for (var i = 0; i < pools[p].length; i++) {
+        if (String(pools[p][i].visitId) === String(visitId)) return pools[p][i];
       }
     }
+    return null;
+  }
 
-    if (pending === 0) { finish(); return; }
-    if (hasLogo) {
-      logoImg.crossOrigin = 'anonymous';
-      logoImg.onload = function() { pending--; finish(); };
-      logoImg.onerror = function() { hasLogo = false; pending--; finish(); };
-      logoImg.src = APP_STATE.settings.logoDataUri;
+  function adminDownloadSingleVisitPdf(visitId) {
+    var rec = findAdminRecordById(visitId);
+    if (!rec) {
+      showToast('ไม่พบข้อมูลรายการนี้', true);
+      return;
     }
-    if (hasPhoto) {
-      if (String(photoSrc).indexOf('data:') !== 0) guestImg.crossOrigin = 'anonymous';
-      guestImg.onload = function() { pending--; finish(); };
-      guestImg.onerror = function() { hasPhoto = false; pending--; finish(); };
-      guestImg.src = photoSrc;
+    downloadVisitPdfRecord(rec, rec.photoDataUrl || '', { adminToken: APP_STATE.adminToken });
+  }
+
+  function adminPrintSingleVisitA4(visitId) {
+    var rec = findAdminRecordById(visitId);
+    if (!rec) {
+      showToast('ไม่พบข้อมูลรายการนี้', true);
+      return;
     }
+    printVisitA4Record(rec, rec.photoDataUrl || '', { adminToken: APP_STATE.adminToken });
+  }
+
+  function renderPersonalVisitA4DataUrl(rec, photoSrc, callback, authOpts) {
+    resolveCleanPhotoForPdf(rec, photoSrc, authOpts, function(resolvedPhotoSrc) {
+      var canvas = document.getElementById('personalA4Canvas');
+      if (!canvas) {
+        canvas = document.createElement('canvas');
+        canvas.id = 'personalA4Canvas';
+        canvas.style.display = 'none';
+        document.body.appendChild(canvas);
+      }
+      // พิกัดมาตรฐานกระดาษ A4 แนวตั้ง 200 DPI (1654 x 2339 px -> 595.28 x 841.89 pt พอดี 1 หน้า A4 เป๊ะ 100%)
+      var W = 1654, H = 2339;
+      canvas.width = W;
+      canvas.height = H;
+      var ctx = canvas.getContext('2d');
+
+      var logoImg = new Image();
+      var guestImg = new Image();
+      var hasLogo = Boolean(APP_STATE.settings.logoDataUri);
+      var hasPhoto = Boolean(resolvedPhotoSrc);
+      var pending = (hasLogo ? 1 : 0) + (hasPhoto ? 1 : 0);
+      var done = false;
+
+      function finish() {
+        if (done || pending > 0) return;
+        done = true;
+        drawPersonalVisitA4Sheet(ctx, W, H, rec, hasLogo ? logoImg : null, hasPhoto ? guestImg : null);
+        try {
+          var jpegUrl = canvas.toDataURL('image/jpeg', 0.93);
+          var pngUrl = canvas.toDataURL('image/png');
+          callback({ jpegDataUrl: jpegUrl, pngDataUrl: pngUrl, width: W, height: H });
+        } catch (secErr) {
+          drawPersonalVisitA4Sheet(ctx, W, H, rec, hasLogo ? logoImg : null, null);
+          callback({
+            jpegDataUrl: canvas.toDataURL('image/jpeg', 0.93),
+            pngDataUrl: canvas.toDataURL('image/png'),
+            width: W,
+            height: H
+          });
+        }
+      }
+
+      if (pending === 0) { finish(); return; }
+      if (hasLogo) {
+        logoImg.crossOrigin = 'anonymous';
+        logoImg.onload = function() { pending--; finish(); };
+        logoImg.onerror = function() { hasLogo = false; pending--; finish(); };
+        logoImg.src = APP_STATE.settings.logoDataUri;
+      }
+      if (hasPhoto) {
+        if (String(resolvedPhotoSrc).indexOf('data:') !== 0) guestImg.crossOrigin = 'anonymous';
+        guestImg.onload = function() { pending--; finish(); };
+        guestImg.onerror = function() { hasPhoto = false; pending--; finish(); };
+        guestImg.src = resolvedPhotoSrc;
+      }
+    });
+  }
+
+  function wrapCanvasLines(ctx, text, maxWidth, maxLines) {
+    var clean = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!clean) return ['-'];
+    var chars = Array.from(clean);
+    var lines = [];
+    var cur = '';
+    for (var i = 0; i < chars.length; i++) {
+      var test = cur + chars[i];
+      if (ctx.measureText(test).width > maxWidth && cur.length > 0) {
+        lines.push(cur.trim());
+        cur = chars[i];
+        if (lines.length >= maxLines) break;
+      } else {
+        cur = test;
+      }
+    }
+    if (lines.length < maxLines && cur.trim()) {
+      lines.push(cur.trim());
+    } else if (lines.length === maxLines && cur.trim()) {
+      var last = lines[maxLines - 1];
+      lines[maxLines - 1] = last.slice(0, Math.max(1, last.length - 1)) + '…';
+    }
+    return lines;
   }
 
   function drawPersonalVisitA4Sheet(ctx, W, H, rec, logoImg, guestImg) {
-    // 1. พื้นหลังกระดาษ A4 สีขาวสะอาด + กรอบคู่เขียวมรกต-ทองหรูหราสำหรับแนบรายงาน/เก็บเป็นที่ระลึก
+    var info = parseRegistrationDetailsForPdf(rec);
+
+    // 1. พื้นหลังกระดาษ A4 สีขาวสะอาด + กรอบคู่เขียวมรกต-ทอง (พอดี 1 หน้า A4 หน้าเดียว 100%)
     ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(0, 0, W, H);
 
-    roundRectPath(ctx, 28, 28, W - 56, H - 56, 30);
-    ctx.lineWidth = 6;
-    ctx.strokeStyle = '#1B4332';
+    roundRectPath(ctx, 34, 34, W - 68, H - 68, 34);
+    ctx.lineWidth = 7;
+    ctx.strokeStyle = info.isBooking ? '#0369A1' : '#1B4332';
     ctx.stroke();
 
-    roundRectPath(ctx, 42, 42, W - 84, H - 84, 24);
+    roundRectPath(ctx, 50, 50, W - 100, H - 100, 26);
     ctx.lineWidth = 3;
     ctx.strokeStyle = '#D4A373';
     ctx.stroke();
 
-    // 2. แถบหัวเอกสารโลโก้เกื้อบุญ
-    var headGrad = ctx.createLinearGradient(64, 64, W - 64, 256);
-    headGrad.addColorStop(0, '#0E291D');
-    headGrad.addColorStop(0.6, '#1B4332');
-    headGrad.addColorStop(1, '#2D6A4F');
-    roundRectPath(ctx, 64, 64, W - 128, 192, 24);
+    // 2. ส่วนหัวเอกสารพร้อมโลโก้เกื้อบุญ (y = 74 .. 294, สูง 220 px)
+    var headGrad = ctx.createLinearGradient(76, 74, W - 76, 294);
+    if (info.isBooking) {
+      headGrad.addColorStop(0, '#0C4A6E');
+      headGrad.addColorStop(0.6, '#0369A1');
+      headGrad.addColorStop(1, '#0284C7');
+    } else {
+      headGrad.addColorStop(0, '#0E291D');
+      headGrad.addColorStop(0.6, '#1B4332');
+      headGrad.addColorStop(1, '#2D6A4F');
+    }
+    roundRectPath(ctx, 76, 74, W - 152, 220, 26);
     ctx.fillStyle = headGrad;
     ctx.fill();
-    ctx.lineWidth = 2.5;
+    ctx.lineWidth = 3;
     ctx.strokeStyle = '#D4A373';
     ctx.stroke();
 
     if (logoImg && logoImg.width > 0) {
-      roundRectPath(ctx, 92, 92, 232, 136, 20);
+      roundRectPath(ctx, 106, 102, 266, 164, 22);
       ctx.fillStyle = '#FFFFFF';
       ctx.fill();
-      var lr = Math.min(204 / logoImg.width, 114 / logoImg.height);
+      var lr = Math.min(236 / logoImg.width, 138 / logoImg.height);
       var lw = logoImg.width * lr, lh = logoImg.height * lr;
-      ctx.drawImage(logoImg, 92 + (232 - lw) / 2, 92 + (136 - lh) / 2, lw, lh);
+      ctx.drawImage(logoImg, 106 + (266 - lw) / 2, 102 + (164 - lh) / 2, lw, lh);
     }
 
-    var tx = (logoImg && logoImg.width > 0) ? 352 : 98;
+    var tx = (logoImg && logoImg.width > 0) ? 404 : 112;
     ctx.textAlign = 'left';
     ctx.fillStyle = '#FDE68A';
-    ctx.font = '700 22px "Prompt", sans-serif';
-    ctx.fillText('🌿 เอกสารบันทึกการเยี่ยมชมและศึกษาดูงาน (VISIT & STUDY TOUR RECORD)', tx, 118);
+    ctx.font = '700 26px "Prompt", sans-serif';
+    ctx.fillText(
+      info.isBooking
+        ? '📅 ใบนัดหมายการลงทะเบียนเข้าเยี่ยมชมสวนล่วงหน้า (PRE-REGISTRATION RECORD)'
+        : '🌿 เอกสารบันทึกข้อมูลการเยี่ยมชมและศึกษาดูงาน (VISIT & STUDY TOUR RECORD)',
+      tx,
+      142
+    );
 
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = '800 44px "Prompt", sans-serif';
-    ctx.fillText(APP_STATE.settings.pageTitle || 'เยี่ยมเยียนวิถีอินทรีย์เกื้อบุญ', tx, 174);
+    ctx.font = '800 54px "Prompt", sans-serif';
+    ctx.fillText(APP_STATE.settings.pageTitle || 'เยี่ยมเยียนวิถีอินทรีย์เกื้อบุญ', tx, 208);
 
     ctx.fillStyle = '#D1FAE5';
-    ctx.font = '600 24px "Sarabun", sans-serif';
-    ctx.fillText('สวนเกื้อบุญ • บริษัท กาฬสินธุ์ เกื้อบุญ จำกัด (อ.เมือง จ.กาฬสินธุ์)', tx, 216);
+    ctx.font = '600 28px "Sarabun", sans-serif';
+    ctx.fillText('สวนเกื้อบุญ • บริษัท กาฬสินธุ์ เกื้อบุญ จำกัด (อ.เมือง จ.กาฬสินธุ์)', tx, 256);
 
-    // 3. กรอบภาพถ่ายที่ระลึกขนาดใหญ่คมชัด
-    var imgX = 84, imgY = 282, imgW = W - 168, imgH = 600;
+    // 3. แถบสรุปสถานะเอกสารเฉพาะบุคคล/กลุ่ม & รหัสอ้างอิง (y = 312 .. 376, สูง 64 px)
+    roundRectPath(ctx, 76, 312, W - 152, 64, 18);
+    ctx.fillStyle = info.isBooking ? '#F0F9FF' : '#ECFDF5';
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = info.isBooking ? '#7DD3FC' : '#A7F3D0';
+    ctx.stroke();
+
+    var leftPillText = info.isBooking
+      ? '📌 เอกสารยืนยันนัดหมายเฉพาะผู้ลงทะเบียน / คณะผู้เข้าชม'
+      : (info.visitNumber >= 2
+          ? ('💚 กัลยาณมิตรขาประจำสวนเกื้อบุญ • เข้าเยี่ยมชมครั้งที่ ' + info.visitNumber)
+          : ('📌 เอกสารข้อมูลเฉพาะผู้ลงทะเบียน / กลุ่มผู้เข้าชม (เข้าเยี่ยมชมครั้งที่ 1)'));
+    ctx.fillStyle = info.isBooking ? '#0369A1' : '#065F46';
+    ctx.font = '700 25px "Prompt", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(leftPillText, 104, 353);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#374151';
+    ctx.font = '700 24px "Prompt", sans-serif';
+    ctx.fillText('🔖 รหัสลงทะเบียน: ' + info.visitId, W - 104, 353);
+    ctx.textAlign = 'left';
+
+    // 4. กรอบภาพถ่ายที่ระลึกของบุคคล/กลุ่มผู้ลงทะเบียน (แสดงครบทุกคนในกลุ่ม ไม่ตัดขอบซ้าย-ขวา)
+    var hasGuestPhoto = Boolean(guestImg && guestImg.width > 0);
+    var imgX = 76, imgY = 394, imgW = W - 152;
+    var imgH = hasGuestPhoto ? 660 : 300;
+
     ctx.save();
     roundRectPath(ctx, imgX, imgY, imgW, imgH, 24);
     ctx.clip();
-    if (guestImg && guestImg.width > 0) {
-      var sc = Math.max(imgW / guestImg.width, imgH / guestImg.height);
-      var sw = guestImg.width * sc, sh = guestImg.height * sc;
-      ctx.drawImage(guestImg, imgX + (imgW - sw) / 2, imgY + (imgH - sh) / 2, sw, sh);
+    if (hasGuestPhoto) {
+      // วาดพื้นหลังโทนเขียวมรกตนุ่มนวล แล้วจัดวางภาพให้เห็นสมาชิกในกลุ่มครบทุกคนไม่โดนตัดศีรษะหรือขอบข้าง
+      var bgGrad = ctx.createLinearGradient(imgX, imgY, imgX + imgW, imgY + imgH);
+      bgGrad.addColorStop(0, '#0F291E');
+      bgGrad.addColorStop(1, '#1E4634');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(imgX, imgY, imgW, imgH);
+
+      ctx.save();
+      ctx.globalAlpha = 0.28;
+      var bgScale = Math.max(imgW / guestImg.width, imgH / guestImg.height);
+      var bgW = guestImg.width * bgScale, bgH = guestImg.height * bgScale;
+      ctx.drawImage(guestImg, imgX + (imgW - bgW) / 2, imgY + (imgH - bgH) / 2, bgW, bgH);
+      ctx.restore();
+
+      var imgAspect = guestImg.width / guestImg.height;
+      var boxAspect = imgW / imgH;
+      var ratioDiff = Math.abs(imgAspect - boxAspect) / boxAspect;
+      var fitScale = (ratioDiff <= 0.14)
+        ? Math.max(imgW / guestImg.width, imgH / guestImg.height)
+        : Math.min((imgW - 24) / guestImg.width, (imgH - 20) / guestImg.height);
+      var fw = guestImg.width * fitScale, fh = guestImg.height * fitScale;
+      var fx = imgX + (imgW - fw) / 2, fy = imgY + (imgH - fh) / 2;
+
+      if (ratioDiff > 0.14) {
+        roundRectPath(ctx, fx - 4, fy - 4, fw + 8, fh + 8, 16);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+      }
+      ctx.drawImage(guestImg, fx, fy, fw, fh);
     } else {
       var pg = ctx.createLinearGradient(imgX, imgY, imgX + imgW, imgY + imgH);
-      pg.addColorStop(0, '#ECFDF5'); pg.addColorStop(1, '#FEF3C7');
+      pg.addColorStop(0, info.isBooking ? '#E0F2FE' : '#ECFDF5');
+      pg.addColorStop(0.55, '#F7FBF8');
+      pg.addColorStop(1, '#FEF3C7');
       ctx.fillStyle = pg;
       ctx.fillRect(imgX, imgY, imgW, imgH);
+
       ctx.textAlign = 'center';
-      ctx.font = '700 96px sans-serif';
-      ctx.fillText('🌿', W / 2, imgY + 255);
+      ctx.font = '700 76px sans-serif';
+      ctx.fillText(info.isBooking ? '📅' : '🌿', W / 2, imgY + 112);
       ctx.fillStyle = '#133124';
-      ctx.font = '700 40px "Prompt", sans-serif';
-      ctx.fillText('ที่ระลึกการเยี่ยมชมวิถีเกษตรอินทรีย์สวนเกื้อบุญ', W / 2, imgY + 345);
+      ctx.font = '800 40px "Prompt", sans-serif';
+      ctx.fillText(
+        info.isBooking
+          ? 'ยืนยันข้อมูลการนัดหมายเข้าเยี่ยมชมสวนเกื้อบุญ'
+          : 'บันทึกการเยี่ยมชมวิถีเกษตรอินทรีย์ปลอดภัย สวนเกื้อบุญ',
+        W / 2,
+        imgY + 184
+      );
       ctx.fillStyle = '#065F46';
       ctx.font = '600 28px "Sarabun", sans-serif';
-      ctx.fillText('อำเภอเมือง จังหวัดกาฬสินธุ์', W / 2, imgY + 398);
+      ctx.fillText('ผู้ลงทะเบียน: ' + info.fullName + '  •  ' + info.countDisplay, W / 2, imgY + 236);
       ctx.textAlign = 'left';
     }
     ctx.restore();
@@ -4291,108 +4620,220 @@
     ctx.strokeStyle = '#D4A373';
     ctx.stroke();
 
-    var vNo = parseInt(rec.visitNumber, 10) || 1;
-    if (vNo >= 2) {
-      var loyTxt = '💚 กัลยาณมิตรขาประจำ • มาเยือนครั้งที่ ' + vNo;
-      ctx.font = '700 23px "Prompt", sans-serif';
-      var loyW = ctx.measureText(loyTxt).width + 44;
-      roundRectPath(ctx, imgX + 20, imgY + 20, loyW, 46, 23);
-      ctx.fillStyle = 'rgba(6, 78, 59, 0.92)';
-      ctx.fill();
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = '#FCD34D';
-      ctx.stroke();
-      ctx.fillStyle = '#FEF3C7';
-      ctx.fillText(loyTxt, imgX + 42, imgY + 51);
-    }
+    // 5. ตารางรายละเอียดข้อมูลเฉพาะผู้ลงทะเบียน / กลุ่มผู้เข้าชม (ครบทุกช่องในหน้า A4 เดียว ไม่ทับซ้อน ไม่ตัดกิจกรรมขาด)
+    var tableY = imgY + imgH + 22;
+    var tableX = 76, tableW = W - 152;
+    var headBarH = 66;
+    var row1H = hasGuestPhoto ? 108 : 128;
+    var row2H = hasGuestPhoto ? 114 : 134;
+    var row3H = hasGuestPhoto ? 104 : 124;
+    var row4H = hasGuestPhoto ? 122 : 146;
+    var tableH = headBarH + row1H + row2H + row3H + row4H;
 
-    var dtBadge = '🗓️ ' + (rec.thaiDate || '-') + (rec.visitTime ? (' • ' + rec.visitTime + ' น.') : '');
-    ctx.font = '600 23px "Prompt", sans-serif';
-    var dtW = ctx.measureText(dtBadge).width + 42;
-    roundRectPath(ctx, imgX + imgW - dtW - 20, imgY + imgH - 62, dtW, 44, 22);
-    ctx.fillStyle = 'rgba(15, 38, 28, 0.88)';
-    ctx.fill();
-    ctx.fillStyle = '#FFE7C2';
-    ctx.fillText(dtBadge, imgX + imgW - dtW + 1, imgY + imgH - 32);
-
-    // 4. กล่องข้อมูลผู้มาเยือน / คณะศึกษาดูงานอย่างเป็นทางการ
-    roundRectPath(ctx, 84, 908, W - 168, 392, 24);
-    ctx.fillStyle = '#F7FBF8';
+    roundRectPath(ctx, tableX, tableY, tableW, tableH, 24);
+    ctx.fillStyle = '#F8FBF9';
     ctx.fill();
     ctx.lineWidth = 2.5;
     ctx.strokeStyle = '#B7DEC9';
     ctx.stroke();
 
-    ctx.textAlign = 'center';
-    var scount = Math.round(rec.rating || 5);
-    ctx.fillStyle = '#F59E0B';
-    ctx.font = '700 38px sans-serif';
-    ctx.fillText(('★ '.repeat(scount) + '☆ '.repeat(5 - scount)).trim(), W / 2, 958);
+    // แถบหัวตาราง
+    ctx.save();
+    roundRectPath(ctx, tableX, tableY, tableW, tableH, 24);
+    ctx.clip();
+    ctx.fillStyle = info.isBooking ? '#0369A1' : '#133124';
+    ctx.fillRect(tableX, tableY, tableW, headBarH);
+    ctx.restore();
 
-    ctx.fillStyle = '#133124';
-    ctx.font = '800 44px "Prompt", sans-serif';
-    ctx.fillText(truncateText(rec.fullName || 'ผู้มีเกียรติ', 36), W / 2, 1016);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '700 27px "Prompt", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('📋 รายละเอียดข้อมูลเฉพาะบุคคล / กลุ่มผู้ลงทะเบียนเข้าเยี่ยมชมสวน', tableX + 28, tableY + 43);
 
-    ctx.strokeStyle = '#D3E5DB';
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#FDE68A';
+    ctx.font = '700 25px "Prompt", sans-serif';
+    var rightHeadTxt = info.isBooking
+      ? 'สถานะ: นัดหมายล่วงหน้า'
+      : ('ความพึงพอใจ: ' + '★'.repeat(info.rating) + '☆'.repeat(5 - info.rating) + ' (' + info.rating + '/5)');
+    ctx.fillText(rightHeadTxt, tableX + tableW - 28, tableY + 43);
+    ctx.textAlign = 'left';
+
+    var splitX = tableX + 890;
+    var r1Y = tableY + headBarH;
+    var r2Y = r1Y + row1H;
+    var r3Y = r2Y + row2H;
+    var r4Y = r3Y + row3H;
+
+    // เส้นคั่นตารางแนวนอนและแนวตั้ง
+    ctx.strokeStyle = '#CFE3D7';
     ctx.lineWidth = 2;
+    [r2Y, r3Y, r4Y].forEach(function(ry) {
+      ctx.beginPath();
+      ctx.moveTo(tableX + 2, ry);
+      ctx.lineTo(tableX + tableW - 2, ry);
+      ctx.stroke();
+    });
     ctx.beginPath();
-    ctx.moveTo(130, 1042);
-    ctx.lineTo(W - 130, 1042);
+    ctx.moveTo(splitX, r1Y);
+    ctx.lineTo(splitX, r4Y);
     ctx.stroke();
 
-    ctx.textAlign = 'left';
-    var colL = 124, colR = 700;
-    function drawInfoPair(x, y, label, val) {
+    function drawTableCell(cellX, cellY, cellW, label, value, opts) {
+      var o = opts || {};
       ctx.fillStyle = '#065F46';
-      ctx.font = '700 24px "Prompt", sans-serif';
-      ctx.fillText(label, x, y);
-      var lw2 = ctx.measureText(label).width + 12;
-      ctx.fillStyle = '#1F2937';
-      ctx.font = '600 25px "Sarabun", sans-serif';
-      ctx.fillText(val, x + lw2, y);
+      ctx.font = '700 22px "Prompt", sans-serif';
+      ctx.fillText(label, cellX + 26, cellY + 34);
+
+      ctx.fillStyle = o.valueColor || '#111827';
+      ctx.font = o.valueFont || '700 28px "Sarabun", sans-serif';
+      var maxLines = o.maxLines || 1;
+      var lineH = o.lineHeight || 34;
+      var lines = wrapCanvasLines(ctx, value, cellW - 52, maxLines);
+      var baseY = (lines.length === 1) ? (cellY + 76) : (cellY + 68);
+      for (var li = 0; li < lines.length; li++) {
+        ctx.fillText(lines[li], cellX + 26, baseY + li * lineH);
+      }
     }
 
-    drawInfoPair(colL, 1090, '🏢 หน่วยงาน / คณะ:', truncateText(rec.organization || 'ผู้เยี่ยมชมทั่วไป', 48));
-    drawInfoPair(colL, 1142, '📍 เดินทางมาจากจังหวัด:', truncateText(rec.province || '-', 22));
-    drawInfoPair(colR, 1142, '👥 จำนวนผู้เข้าชมรวม:', formatNum(rec.visitorCount || 1) + ' ท่าน');
-    drawInfoPair(colL, 1194, '🎯 กิจกรรมที่เยี่ยมชม:', truncateText(rec.purpose || 'เยี่ยมชมสวนเกษตรอินทรีย์', 50));
-    drawInfoPair(colL, 1246, '🗓️ วันที่เข้าเยี่ยมชม:', (rec.thaiDate || '-') + (rec.visitTime ? (' เวลา ' + rec.visitTime + ' น.') : ''));
-    drawInfoPair(colR, 1246, '🔖 รหัสอ้างอิง:', truncateText(rec.visitId || '-', 24));
+    var leftColW = splitX - tableX;
+    var rightColW = tableX + tableW - splitX;
 
-    // 5. กล่องบันทึกความประทับใจ
-    roundRectPath(ctx, 84, 1324, W - 168, 210, 22);
+    // แถวที่ 1: ชื่อ-นามสกุลผู้ลงทะเบียน/ตัวแทนกลุ่ม | จำนวนผู้เข้าชมในกลุ่ม/คณะ
+    drawTableCell(tableX, r1Y, leftColW, '👤 ชื่อ-นามสกุล ผู้ลงทะเบียน / ตัวแทนกลุ่ม', info.fullName, {
+      valueFont: '800 33px "Prompt", sans-serif',
+      valueColor: '#133124',
+      maxLines: 1
+    });
+    drawTableCell(splitX, r1Y, rightColW, '👥 จำนวนผู้เข้าชมเฉพาะกลุ่ม/คณะนี้', info.countDisplay, {
+      valueFont: '800 31px "Prompt", sans-serif',
+      valueColor: '#047857',
+      maxLines: 1
+    });
+
+    // แถวที่ 2: ชื่อหน่วยงาน / คณะ / ร้านค้า | รูปแบบกลุ่มผู้มาเยือน
+    drawTableCell(tableX, r2Y, leftColW, '🏢 ชื่อหน่วยงาน / คณะ / ร้านค้า', info.orgDisplay, {
+      valueFont: '700 26px "Sarabun", sans-serif',
+      maxLines: 2,
+      lineHeight: 31
+    });
+    drawTableCell(splitX, r2Y, rightColW, '🏷️ รูปแบบกลุ่มผู้มาเยือน', info.groupDisplay, {
+      valueFont: '700 26px "Sarabun", sans-serif',
+      valueColor: '#1E3A8A',
+      maxLines: 2,
+      lineHeight: 31
+    });
+
+    // แถวที่ 3: วันและเวลาที่ลงทะเบียนเข้าชม | จังหวัดต้นทาง
+    drawTableCell(tableX, r3Y, leftColW, info.isBooking ? '🗓️ วันที่นัดหมายเข้าเยี่ยมชมสวน' : '🗓️ วันและเวลาที่เข้าเยี่ยมชมสวน', info.dateTimeDisplay, {
+      valueFont: '700 27px "Sarabun", sans-serif',
+      maxLines: 1
+    });
+    drawTableCell(splitX, r3Y, rightColW, '📍 เดินทางมาจากจังหวัด', info.provinceDisplay, {
+      valueFont: '700 28px "Sarabun", sans-serif',
+      maxLines: 1
+    });
+
+    // แถวที่ 4 (เต็มความกว้าง): กิจกรรมที่เข้าเยี่ยมชมครบทุกข้อ
+    drawTableCell(
+      tableX,
+      r4Y,
+      tableW,
+      '🎯 กิจกรรมที่เข้าเยี่ยมชมสวน (เลือก ' + info.activitiesCount + ' กิจกรรม)',
+      info.activitiesText,
+      {
+        valueFont: '700 26px "Prompt", sans-serif',
+        valueColor: '#065F46',
+        maxLines: 2,
+        lineHeight: 34
+      }
+    );
+
+    // 6. กล่องบันทึกความประทับใจ / หมายเหตุ (ปรับขนาดตัวอักษรอัตโนมัติให้อยู่ในหน้า A4 เดียวครบถ้วน)
+    var impY = tableY + tableH + 22;
+    var footerReserveH = 250;
+    var impH = Math.max(210, H - 74 - footerReserveH - impY);
+
+    roundRectPath(ctx, 76, impY, tableW, impH, 22);
     ctx.fillStyle = '#FFFDF7';
     ctx.fill();
     ctx.lineWidth = 2.5;
     ctx.strokeStyle = '#E8C684';
     ctx.stroke();
 
-    ctx.textAlign = 'center';
+    ctx.textAlign = 'left';
     ctx.fillStyle = '#92400E';
-    ctx.font = '700 24px "Prompt", sans-serif';
-    ctx.fillText('💬 บันทึกความประทับใจจากการเยี่ยมชมสวนเกื้อบุญ', W / 2, 1368);
-
-    ctx.fillStyle = '#1F2937';
-    ctx.font = '600 27px "Sarabun", sans-serif';
-    drawWrappedCenteredText(
-      ctx,
-      '“' + (rec.impression || 'ประทับใจบรรยากาศและวิถีเกษตรอินทรีย์ปลอดภัย ณ สวนเกื้อบุญ จังหวัดกาฬสินธุ์') + '”',
-      W / 2,
-      1418,
-      W - 240,
-      39,
-      3
+    ctx.font = '700 25px "Prompt", sans-serif';
+    ctx.fillText(
+      info.isBooking
+        ? '📝 รายละเอียดเพิ่มเติม / หมายเหตุการนัดหมายเข้าเยี่ยมชม'
+        : '💬 บันทึกความประทับใจและข้อคิดเห็นจากผู้มาเยือน',
+      104,
+      impY + 42
     );
 
-    // 6. ส่วนท้ายคำขอบคุณและที่อยู่ติดต่อสวนเกื้อบุญ
+    var quoteStr = '“' + info.impression + '”';
+    var chosenFontPx = quoteStr.length > 280 ? 23 : (quoteStr.length > 160 ? 26 : 29);
+    var chosenLineH = Math.round(chosenFontPx * 1.42);
+    var maxQuoteLines = Math.max(2, Math.floor((impH - 76) / chosenLineH));
+    ctx.fillStyle = '#1F2937';
+    ctx.font = '600 ' + chosenFontPx + 'px "Sarabun", sans-serif';
+    var qLines = wrapCanvasLines(ctx, quoteStr, tableW - 72, maxQuoteLines);
+    for (var qi = 0; qi < qLines.length; qi++) {
+      ctx.fillText(qLines[qi], 104, impY + 88 + qi * chosenLineH);
+    }
+
+    // 7. ส่วนท้ายเอกสารรับรอง & ที่อยู่สวนเกื้อบุญ (จบในหน้า A4 เดียว 100%)
+    var footY = impY + impH + 22;
+    var footH = H - 74 - footY;
+    roundRectPath(ctx, 76, footY, tableW, footH, 22);
+    ctx.fillStyle = '#F3F8F5';
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#C6DED0';
+    ctx.stroke();
+
+    ctx.textAlign = 'left';
     ctx.fillStyle = '#065F46';
-    ctx.font = '700 26px "Prompt", sans-serif';
-    ctx.fillText('ขอขอบคุณที่มาเยือนและร่วมสนับสนุนวิถีเกษตรอินทรีย์ปลอดภัย สวนเกื้อบุญ 💚', W / 2, 1592);
+    ctx.font = '800 27px "Prompt", sans-serif';
+    ctx.fillText('🌿 ขอขอบคุณที่มาเยือนและร่วมสนับสนุนวิถีเกษตรอินทรีย์ปลอดภัย สวนเกื้อบุญ', 104, footY + 48);
+
+    ctx.fillStyle = '#1F2937';
+    ctx.font = '700 24px "Sarabun", sans-serif';
+    ctx.fillText('สวนเกื้อบุญ • บริษัท กาฬสินธุ์ เกื้อบุญ จำกัด', 104, footY + 88);
 
     ctx.fillStyle = '#4B5563';
-    ctx.font = '600 23px "Sarabun", sans-serif';
-    ctx.fillText('บริษัท กาฬสินธุ์ เกื้อบุญ จำกัด • 111 ถ.เลี่ยงเมืองสงเปลือย ต.กาฬสินธุ์ อ.เมือง จ.กาฬสินธุ์ 46000', W / 2, 1638);
-    ctx.fillText('โทร. 099-2395756, 091-9251999 • สมุดลงทะเบียนดิจิทัล “เยี่ยมเยียนวิถีอินทรีย์เกื้อบุญ”', W / 2, 1674);
+    ctx.font = '600 22px "Sarabun", sans-serif';
+    ctx.fillText('111 ถ.เลี่ยงเมืองสงเปลือย ต.กาฬสินธุ์ อ.เมือง จ.กาฬสินธุ์ 46000 • โทร. 099-2395756, 091-9251999', 104, footY + 124);
+
+    ctx.fillStyle = '#6B7280';
+    ctx.font = '500 20px "Sarabun", sans-serif';
+    ctx.fillText('เอกสารฉบับนี้ออกโดยระบบดิจิทัล “เยี่ยมเยียนวิถีอินทรีย์เกื้อบุญ” เฉพาะบุคคล/กลุ่มผู้ลงทะเบียนในหน้า A4 หน้าเดียว', 104, footY + 160);
+
+    // ตราประทับรับรองดิจิทัลด้านขวาล่าง
+    var stampW = 368, stampH = footH - 36;
+    var stampX = 76 + tableW - stampW - 22, stampY = footY + 18;
+    roundRectPath(ctx, stampX, stampY, stampW, stampH, 18);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = '#D4A373';
+    ctx.stroke();
+
+    ctx.textAlign = 'center';
+    var stampCenterX = stampX + stampW / 2;
+    ctx.fillStyle = info.isBooking ? '#0369A1' : '#065F46';
+    ctx.font = '800 22px "Prompt", sans-serif';
+    ctx.fillText(info.isBooking ? '✅ ยืนยันนัดหมายดิจิทัล' : '✅ รับรองการเข้าเยี่ยมชมดิจิทัล', stampCenterX, stampY + 42);
+
+    ctx.fillStyle = '#133124';
+    ctx.font = '700 21px "Prompt", sans-serif';
+    ctx.fillText('สวนเกื้อบุญ จ.กาฬสินธุ์', stampCenterX, stampY + 76);
+
+    ctx.fillStyle = '#6B7280';
+    ctx.font = '600 19px "Sarabun", sans-serif';
+    ctx.fillText('วันที่บันทึก: ' + (rec.thaiDate || '-'), stampCenterX, stampY + 110);
+    ctx.fillText('จำนวน: ' + formatNum(info.visitorCount) + ' ท่าน (A4 1 หน้า)', stampCenterX, stampY + 138);
     ctx.textAlign = 'left';
   }
 
@@ -4428,11 +4869,11 @@
     offsets[1] = offset;
     pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
 
-    // 2 0 obj: Pages
+    // 2 0 obj: Pages (บังคับ Count 1 = กระดาษ A4 หน้าเดียวเสมอ 100%)
     offsets[2] = offset;
     pushStr('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
 
-    // 3 0 obj: A4 Portrait Page (595.28 x 841.89 pt)
+    // 3 0 obj: A4 Portrait Page (595.28 x 841.89 pt = 210 x 297 mm)
     offsets[3] = offset;
     pushStr('3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n');
 
@@ -4442,7 +4883,7 @@
     pushBytes(jpegBytes);
     pushStr('\nendstream\nendobj\n');
 
-    // 5 0 obj: Content Stream drawing image full-page on A4
+    // 5 0 obj: Content Stream drawing image full-page on 1 A4 sheet
     var contentStream = 'q\n595.28 0 0 841.89 0 0 cm\n/Im0 Do\nQ\n';
     offsets[5] = offset;
     pushStr('5 0 obj\n<< /Length ' + contentStream.length + ' >>\nstream\n' + contentStream + 'endstream\nendobj\n');
@@ -4460,12 +4901,14 @@
     return new Blob(chunks, { type: 'application/pdf' });
   }
 
-  function downloadVisitPdfRecord(rec, photoSrc) {
-    showToast('📄 กำลังสร้างไฟล์ PDF (A4) ของท่าน...');
+  function downloadVisitPdfRecord(rec, photoSrc, authOpts) {
+    showToast('📄 กำลังจัดหน้ารายละเอียดลงไฟล์ PDF (A4 หน้าเดียว)...');
     renderPersonalVisitA4DataUrl(rec, photoSrc, function(res) {
       var pdfBlob = jpegDataUrlToA4PdfBlob(res.jpegDataUrl, res.width, res.height);
       var safeGuest = String(rec.fullName || 'สวนเกื้อบุญ').replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 40);
-      var fileName = 'ใบที่ระลึกสวนเกื้อบุญ_' + safeGuest + '.pdf';
+      var cnt = Math.max(1, parseInt(rec.visitorCount, 10) || 1);
+      var prefix = (rec.isBooking || rec.wallStatus === 'BOOKED') ? 'ใบนัดเยี่ยมชมสวนเกื้อบุญ_' : 'บันทึกเยี่ยมชมสวนเกื้อบุญ_';
+      var fileName = prefix + safeGuest + (cnt > 1 ? ('_' + cnt + 'ท่าน') : '') + '_A4.pdf';
       var blobUrl = URL.createObjectURL(pdfBlob);
       var a = document.createElement('a');
       a.href = blobUrl;
@@ -4474,17 +4917,16 @@
       a.click();
       document.body.removeChild(a);
       setTimeout(function() { URL.revokeObjectURL(blobUrl); }, 8000);
-      showToast('✅ บันทึกไฟล์ PDF (A4) ลงเครื่องเรียบร้อยแล้วครับ!');
-    });
+      showToast('✅ บันทึกไฟล์ PDF (A4 หน้าเดียว) เรียบร้อยแล้วครับ!');
+    }, authOpts);
   }
 
-  function printVisitA4Record(rec, photoSrc) {
-    showToast('🖨️ กำลังเตรียมหน้ากระดาษ A4 สำหรับพิมพ์...');
+  function printVisitA4Record(rec, photoSrc, authOpts) {
+    showToast('🖨️ กำลังจัดหน้ากระดาษ A4 หน้าเดียวสำหรับพิมพ์...');
     renderPersonalVisitA4DataUrl(rec, photoSrc, function(res) {
       var printImg = document.getElementById('printUnifiedPosterImg');
       if (!printImg) return;
       var prevSrc = printImg.src;
-      printImg.src = res.pngDataUrl;
       var restored = false;
       function restorePoster() {
         if (restored) return;
@@ -4497,11 +4939,20 @@
         window.removeEventListener('afterprint', restorePoster);
       }
       window.addEventListener('afterprint', restorePoster);
-      setTimeout(function() {
-        window.print();
-        setTimeout(restorePoster, 3000);
-      }, 220);
-    });
+
+      var triggered = false;
+      function triggerPrintNow() {
+        if (triggered) return;
+        triggered = true;
+        setTimeout(function() {
+          window.print();
+          setTimeout(restorePoster, 3500);
+        }, 80);
+      }
+      printImg.onload = triggerPrintNow;
+      printImg.src = res.pngDataUrl;
+      if (printImg.complete) triggerPrintNow();
+    }, authOpts);
   }
 
   /* ============================================================================
@@ -4551,16 +5002,21 @@
       var m = showList[i];
       var vid = escapeHtml(m.visitId);
       var statusBadge = '';
-      if (m.allowPublicWall === false) {
+      if (m.isBooking) {
+        statusBadge = '<span class="status-pill booked">📅 นัดหมายล่วงหน้า</span>';
+      } else if (m.allowPublicWall === false) {
         statusBadge = '<span class="status-pill private">🔒 บันทึกส่วนตัว</span>';
       } else if (wallIds[String(m.visitId)]) {
         statusBadge = '<span class="status-pill on">✅ แสดงบนบอร์ดแล้ว</span>';
       } else {
         statusBadge = '<span class="status-pill pending">⏳ รอผู้ดูแลอนุมัติขึ้นบอร์ด</span>';
       }
-      var repTag = (m.visitNumber && m.visitNumber >= 2)
+      var repTag = (!m.isBooking && m.visitNumber && m.visitNumber >= 2)
         ? ' <span class="repeat-visit-pill" style="font-size:0.72rem;padding:2px 8px;">💚 ครั้งที่ ' + formatNum(m.visitNumber) + '</span>'
         : '';
+      var pngCardBtn = m.isBooking
+        ? ''
+        : '<button type="button" class="chip-btn" style="border-color:#D97706;background:#FFFBEB;color:#92400E;" onclick="reopenMyThankYouCardById(\'' + vid + '\')">🎉 การ์ด PNG</button>';
 
       rowsHtml +=
         '<div class="my-visit-row-card">' +
@@ -4570,13 +5026,13 @@
             '</div>' +
             '<div style="font-size:0.83rem;color:#374151;margin-top:2px;">' +
               escapeHtml(m.organization || 'ผู้เยี่ยมชมทั่วไป') + (m.province ? (' • จ.' + escapeHtml(m.province)) : '') +
-              ' (' + formatNum(m.visitorCount || 1) + ' ท่าน) • ' + escapeHtml(m.thaiDate || '') + (m.visitTime ? (' ' + escapeHtml(m.visitTime) + ' น.') : '') +
+              ' (' + formatNum(m.visitorCount || 1) + ' ท่าน) • ' + escapeHtml(m.thaiDate || '') + (m.visitTime && !m.isBooking ? (' ' + escapeHtml(m.visitTime) + ' น.') : '') +
             '</div>' +
           '</div>' +
           '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
-            '<button type="button" class="btn-pdf-action" style="padding:8px 12px;font-size:0.82rem;" onclick="downloadMyVisitPdfById(\'' + vid + '\')">📄 บันทึก PDF (A4)</button>' +
-            '<button type="button" class="btn-print-action" style="padding:8px 12px;font-size:0.82rem;" onclick="printMyVisitA4ById(\'' + vid + '\')">🖨️ พิมพ์ A4</button>' +
-            '<button type="button" class="chip-btn" style="border-color:#D97706;background:#FFFBEB;color:#92400E;" onclick="reopenMyThankYouCardById(\'' + vid + '\')">🎉 การ์ด PNG</button>' +
+            '<button type="button" class="btn-pdf-action" style="padding:8px 12px;font-size:0.82rem;" onclick="downloadMyVisitPdfById(\'' + vid + '\')">📄 PDF (A4 หน้าเดียว)</button>' +
+            '<button type="button" class="btn-print-action" style="padding:8px 12px;font-size:0.82rem;" onclick="printMyVisitA4ById(\'' + vid + '\')">🖨️ พิมพ์ A4 (1 หน้า)</button>' +
+            pngCardBtn +
           '</div>' +
         '</div>';
     }
@@ -4584,8 +5040,8 @@
     box.innerHTML =
       '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">' +
         '<div>' +
-          '<div style="font-family:\'Prompt\',sans-serif;font-weight:800;color:#065F46;font-size:1rem;">📌 รายการเยี่ยมชมของท่านบนเครื่องนี้ (พิมพ์ & บันทึกเป็นไฟล์ PDF ได้ทันที)</div>' +
-          '<div style="font-size:0.83rem;color:#374151;">🔒 ปลอดภัย 100%: เฉพาะเครื่องของท่านเท่านั้นที่มองเห็นปุ่มสั่งพิมพ์และดาวน์โหลด PDF ของรายการตนเอง (ผู้อื่นไม่สามารถพิมพ์รูปของท่านไปได้)</div>' +
+          '<div style="font-family:\'Prompt\',sans-serif;font-weight:800;color:#065F46;font-size:1rem;">📌 รายการเยี่ยมชมของท่านบนเครื่องนี้ (สรุปรายละเอียดครบใน PDF หน้า A4 หน้าเดียว)</div>' +
+          '<div style="font-size:0.83rem;color:#374151;">🔒 เฉพาะข้อมูลของท่าน/กลุ่มของท่านที่ลงทะเบียนในหน้า A4 หน้าเดียว (เครื่องอื่นไม่สามารถพิมพ์หรือบันทึก PDF ของท่านไปได้)</div>' +
         '</div>' +
       '</div>' +
       rowsHtml;
@@ -4621,8 +5077,8 @@
       var spOwnBadge = spOwn ? ' <span class="my-own-wall-badge">✨ รายการของท่าน</span>' : '';
       var spOwnBtns = spOwn
         ? '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">' +
-            '<button type="button" class="btn-pdf-action" style="padding:8px 14px;font-size:0.84rem;" onclick="downloadMyVisitPdfById(\'' + escapeHtml(sp.visitId) + '\')">📄 บันทึกไฟล์ PDF (A4)</button>' +
-            '<button type="button" class="btn-print-action" style="padding:8px 14px;font-size:0.84rem;" onclick="printMyVisitA4ById(\'' + escapeHtml(sp.visitId) + '\')">🖨️ พิมพ์ออกเครื่องปริ้น</button>' +
+            '<button type="button" class="btn-pdf-action" style="padding:8px 14px;font-size:0.84rem;" onclick="downloadMyVisitPdfById(\'' + escapeHtml(sp.visitId) + '\')">📄 บันทึก PDF (A4 หน้าเดียว)</button>' +
+            '<button type="button" class="btn-print-action" style="padding:8px 14px;font-size:0.84rem;" onclick="printMyVisitA4ById(\'' + escapeHtml(sp.visitId) + '\')">🖨️ พิมพ์ A4 (1 หน้า)</button>' +
             '<button type="button" class="chip-btn" style="border-color:#FCD34D;background:#FFFBEB;color:#92400E;" onclick="reopenMyThankYouCardById(\'' + escapeHtml(sp.visitId) + '\')">🎉 เปิดการ์ด PNG</button>' +
           '</div>'
         : '';
@@ -4699,7 +5155,7 @@
       var ownBadgeHtml = myCardOwn ? ' <span class="my-own-wall-badge">✨ รายการของท่าน</span>' : '';
       var ownActionsHtml = myCardOwn
         ? '<div class="wall-own-actions">' +
-            '<button type="button" class="wall-own-btn pdf" onclick="downloadMyVisitPdfById(\'' + escapeHtml(item.visitId) + '\')">📄 บันทึก PDF</button>' +
+            '<button type="button" class="wall-own-btn pdf" onclick="downloadMyVisitPdfById(\'' + escapeHtml(item.visitId) + '\')">📄 PDF (A4 1 หน้า)</button>' +
             '<button type="button" class="wall-own-btn" onclick="printMyVisitA4ById(\'' + escapeHtml(item.visitId) + '\')">🖨️ พิมพ์ A4</button>' +
             '<button type="button" class="wall-own-btn png" onclick="reopenMyThankYouCardById(\'' + escapeHtml(item.visitId) + '\')">🎉 การ์ด PNG</button>' +
           '</div>'
@@ -5679,6 +6135,8 @@
         '<td>' + wallStatusBadge + '</td>' +
         '<td style="white-space:nowrap;">' +
           actionBtns +
+          '<button type="button" class="chip-btn" style="background:#EFF6FF;border-color:#3B82F6;color:#1D4ED8;" title="ดาวน์โหลดไฟล์ PDF A4 หน้าเดียวเฉพาะรายบุคคล/กลุ่มนี้" onclick="adminDownloadSingleVisitPdf(\'' + escapeHtml(r.visitId) + '\')">📄 PDF A4</button> ' +
+          '<button type="button" class="chip-btn" style="background:#ECFDF5;border-color:#059669;color:#065F46;" title="พิมพ์ใบเยี่ยมชม A4 หน้าเดียวเฉพาะรายบุคคล/กลุ่มนี้" onclick="adminPrintSingleVisitA4(\'' + escapeHtml(r.visitId) + '\')">🖨️</button> ' +
           '<button type="button" class="chip-btn" style="color:#DC2626;border-color:#FCA5A5;" onclick="handleDeleteEntry(\'' + escapeHtml(r.visitId) + '\')">🗑️</button>' +
         '</td>' +
       '</tr>';
