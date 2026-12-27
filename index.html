@@ -2233,11 +2233,15 @@
             </button>
 
             <div id="pdfResultBox" style="display:none;margin-top:14px;padding:13px;background:#ECFDF5;border:1.5px solid #6EE7B7;border-radius:14px;">
-              <div style="font-family:'Prompt',sans-serif;font-weight:700;color:#065F46;margin-bottom:6px;">✅ สร้างไฟล์รายงาน PDF สำเร็จ!</div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+                <div style="font-family:'Prompt',sans-serif;font-weight:700;color:#065F46;">✅ สร้างไฟล์รายงาน PDF สำเร็จ!</div>
+                <button type="button" class="chip-btn" style="padding:3px 9px;font-size:0.76rem;background:#FFFFFF;border-color:#A7F3D0;color:#065F46;" onclick="clearPdfResultBanner()">✕ เคลียร์กล่องนี้</button>
+              </div>
               <div id="pdfResultName" style="font-size:0.84rem;color:#374151;margin-bottom:10px;word-break:break-all;"></div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 <a id="lnkViewPdf" href="#" target="_blank" rel="noopener" class="btn-outline">👁️ เปิดดู / พิมพ์ PDF</a>
                 <a id="lnkDownloadPdf" href="#" target="_blank" rel="noopener" class="btn-gold">⬇️ ดาวน์โหลดไฟล์ PDF</a>
+                <button id="btnDeleteLatestPdfResult" type="button" class="btn-outline" style="border-color:#FCA5A5;color:#DC2626;background:#FFF5F5;" onclick="handleDeleteCurrentResultPdf()">🗑️ ลบไฟล์นี้</button>
               </div>
             </div>
 
@@ -5846,11 +5850,12 @@
       btn.innerHTML = orig;
       if (!res || !res.ok) return;
 
+      APP_STATE.lastGeneratedReportId = res.fileId || '';
       document.getElementById('pdfResultBox').style.display = 'block';
       document.getElementById('pdfResultName').textContent = res.fileName + ' (' + res.periodLabel + ')';
       document.getElementById('lnkViewPdf').href = res.fileUrl;
       document.getElementById('lnkDownloadPdf').href = res.downloadUrl;
-      showToast('📄 สร้างไฟล์รายงาน PDF เก็บลง Google Drive เรียบร้อยแล้ว');
+      showToast('📄 สร้างไฟล์รายงาน PDF (A4 แผ่นเดียว) เก็บลง Google Drive เรียบร้อยแล้ว');
 
       callServer('getAdminDashboardData', [APP_STATE.adminToken], function(aRes) {
         if (aRes && aRes.ok) {
@@ -5861,14 +5866,90 @@
     }, function(err) { btn.disabled = false; btn.innerHTML = orig; showToast(err.message, true); });
   }
 
+  function clearPdfResultBanner() {
+    var box = document.getElementById('pdfResultBox');
+    if (box) box.style.display = 'none';
+  }
+
+  function handleDeleteCurrentResultPdf() {
+    if (!APP_STATE.lastGeneratedReportId) {
+      clearPdfResultBanner();
+      return;
+    }
+    var nameTxt = (document.getElementById('pdfResultName').textContent || 'ไฟล์รายงาน PDF ล่าสุด').trim();
+    handleDeleteSingleReportPdf(APP_STATE.lastGeneratedReportId, nameTxt);
+  }
+
+  function handleDeleteSingleReportPdf(fileId, fileName) {
+    if (!fileId) return;
+    if (!confirm('ต้องการลบไฟล์รายงาน PDF นี้ใช่ไหมครับ?\n\n📄 ' + (fileName || '') + '\n\n(ลบเฉพาะไฟล์รายงาน PDF ในโฟลเดอร์ Reports_PDF เท่านั้น ข้อมูลผู้เยี่ยมชมและรูปถ่ายในสวนยังอยู่ครบ 100%)')) return;
+
+    showToast('🗑️ กำลังลบไฟล์รายงาน PDF...');
+    callServer('adminDeletePdfReportFile', [APP_STATE.adminToken, fileId], function(res) {
+      if (res && res.ok) {
+        if (String(APP_STATE.lastGeneratedReportId || '') === String(fileId)) {
+          APP_STATE.lastGeneratedReportId = '';
+          clearPdfResultBanner();
+        }
+        if (res.adminData) {
+          APP_STATE.adminData = res.adminData;
+        }
+        renderRecentReportsList(res.recentReports || (APP_STATE.adminData && APP_STATE.adminData.recentReports) || []);
+        showToast('✅ ลบไฟล์รายงาน PDF เรียบร้อยแล้วครับ');
+      }
+    }, function(err) {
+      showToast(err.message, true);
+    });
+  }
+
+  function handleClearAllReportPdfs() {
+    var list = (APP_STATE.adminData && APP_STATE.adminData.recentReports) || [];
+    if (list.length === 0) return;
+    if (!confirm('ยืนยันการเคลียร์ลบไฟล์รายงาน PDF ทั้งหมดในโฟลเดอร์ Reports_PDF ใช่ไหมครับ?\n\n🛡️ ปลอดภัย 100%: ลบเฉพาะไฟล์ PDF รายงานที่เคยกดสร้างไว้เท่านั้น ข้อมูลการลงทะเบียนใน Google Sheets และรูปถ่ายใน Photos_YYYY จะไม่ถูกลบครับ')) return;
+
+    showToast('🧹 กำลังเคลียร์ไฟล์รายงาน PDF ทั้งหมด...');
+    callServer('adminClearAllPdfReports', [APP_STATE.adminToken], function(res) {
+      if (res && res.ok) {
+        APP_STATE.lastGeneratedReportId = '';
+        clearPdfResultBanner();
+        if (res.adminData) {
+          APP_STATE.adminData = res.adminData;
+        }
+        renderRecentReportsList([]);
+        showToast('✅ เคลียร์ลบไฟล์รายงาน PDF ทั้งหมด (' + formatNum(res.deletedCount || 0) + ' ไฟล์) เรียบร้อยแล้วครับ');
+      }
+    }, function(err) {
+      showToast(err.message, true);
+    });
+  }
+
   function renderRecentReportsList(reports) {
     var wrap = document.getElementById('recentReportsWrap');
-    if (!reports || reports.length === 0) { wrap.innerHTML = ''; return; }
-    var html = '<div style="font-family:\'Prompt\',sans-serif;font-size:0.84rem;color:#133124;margin-bottom:6px;font-weight:700;">📂 รายงาน PDF ล่าสุดใน Google Drive:</div>';
-    for (var i = 0; i < Math.min(4, reports.length); i++) {
-      html += '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #E2ECE6;font-size:0.83rem;gap:8px;">' +
-        '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">📄 ' + escapeHtml(reports[i].name) + '</span>' +
-        '<a href="' + escapeHtml(reports[i].url) + '" target="_blank" rel="noopener" style="color:#065F46;font-weight:700;white-space:nowrap;">เปิดดู ↗</a></div>';
+    if (!wrap) return;
+    if (!reports || reports.length === 0) {
+      wrap.innerHTML = '<div style="font-size:0.82rem;color:#6B7280;padding:8px 10px;background:#F8FAF9;border:1px dashed #CBD5E1;border-radius:10px;text-align:center;">📂 ขณะนี้ไม่มีไฟล์รายงาน PDF ค้างอยู่ในรายการ (กดปุ่มด้านบนเพื่อสร้างรายงานใหม่ได้ทุกเมื่อ)</div>';
+      return;
+    }
+    var html =
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap;">' +
+        '<div style="font-family:\'Prompt\',sans-serif;font-size:0.84rem;color:#133124;font-weight:700;">📂 รายงาน PDF ล่าสุดใน Google Drive (' + formatNum(reports.length) + ' ไฟล์):</div>' +
+        '<button type="button" class="chip-btn" style="padding:4px 10px;font-size:0.76rem;background:#FFF5F5;border-color:#FCA5A5;color:#DC2626;" onclick="handleClearAllReportPdfs()">🧹 เคลียร์ลบทั้งหมด</button>' +
+      '</div>';
+    for (var i = 0; i < Math.min(8, reports.length); i++) {
+      var r = reports[i];
+      var fid = escapeHtml(r.id || '');
+      var fname = escapeHtml(r.name || '');
+      var delBtn = r.id
+        ? '<button type="button" class="chip-btn" style="padding:3px 8px;font-size:0.75rem;background:#FFF5F5;border-color:#FCA5A5;color:#DC2626;" title="ลบไฟล์รายงาน PDF นี้" data-fid="' + fid + '" data-fname="' + fname + '" onclick="handleDeleteSingleReportPdf(this.getAttribute(\'data-fid\'), this.getAttribute(\'data-fname\'))">🗑️ ลบ</button>'
+        : '';
+      html +=
+        '<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #E2ECE6;font-size:0.83rem;gap:8px;">' +
+          '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0;" title="' + fname + '">📄 ' + fname + '</span>' +
+          '<span style="display:inline-flex;align-items:center;gap:6px;flex-shrink:0;">' +
+            '<a href="' + escapeHtml(r.url) + '" target="_blank" rel="noopener" style="color:#065F46;font-weight:700;white-space:nowrap;text-decoration:none;">เปิดดู ↗</a>' +
+            delBtn +
+          '</span>' +
+        '</div>';
     }
     wrap.innerHTML = html;
   }
