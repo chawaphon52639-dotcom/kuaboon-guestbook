@@ -1,0 +1,38 @@
+{
+  "project": "เยี่ยมเยียนวิถีอินทรีย์เกื้อบุญ (Smart Farm Digital Guestbook)",
+  "owner": "น้าราม — สวนเกื้อบุญ / บริษัท กาฬสินธุ์ เกื้อบุญ จำกัด",
+  "securityVersion": "KB-SHIELD-V4.0",
+  "sealedAt": "2027-01-01T08:27:46.009Z",
+  "files": {
+    "Code.gs": {
+      "bytes": 141452,
+      "sha256": "37b578dfe843039ca8cb795a50eeed12a9b286d6b1bac60946b4abd006e5aa96",
+      "sha256Normalized": "4dacc8e1238845ec86737214a28a4d04048d9d3a18328b04697e27c84a1b4ad1"
+    },
+    "Index.html": {
+      "bytes": 71772,
+      "sha256": "d755e8e40936e1149b08d23d6b45f94d0bb9a1b126475ca762a78cc81b4d210c",
+      "sha256Normalized": "d755e8e40936e1149b08d23d6b45f94d0bb9a1b126475ca762a78cc81b4d210c"
+    },
+    "Styles.html": {
+      "bytes": 55940,
+      "sha256": "9885123aa77a526e6a576aabf8c7ed75433ce96ad02d1436884688ec5682e455",
+      "sha256Normalized": "9885123aa77a526e6a576aabf8c7ed75433ce96ad02d1436884688ec5682e455"
+    },
+    "Scripts.html": {
+      "bytes": 281630,
+      "sha256": "93eeabc817d01e1eb8314e1a4c87302273b7f8c37265c29872ced3c4d81f322d",
+      "sha256Normalized": "93eeabc817d01e1eb8314e1a4c87302273b7f8c37265c29872ced3c4d81f322d"
+    },
+    "appsscript.json": {
+      "bytes": 205,
+      "sha256": "dbdde1282440a6effb22b883a601b66e33d66dc218858c409d11d8cfaa3396ee",
+      "sha256Normalized": "dbdde1282440a6effb22b883a601b66e33d66dc218858c409d11d8cfaa3396ee"
+    },
+    "web/index.html": {
+      "bytes": 409272,
+      "sha256": "3bc0c9d833300a8b1d031c7c975c571e0e944c8c09078ff0acec8d4a69f5704c",
+      "sha256Normalized": "3bc0c9d833300a8b1d031c7c975c571e0e944c8c09078ff0acec8d4a69f5704c"
+    }
+  }
+}
